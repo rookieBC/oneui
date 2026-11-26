@@ -72,10 +72,11 @@ features/*/            页面与业务组件
   `primaryGroup`（全局模式优先 `GLOBAL`，否则首个 `Selector`）、`providerOfNode`（节点 → 订阅）、
   `subscriptionUsage`（已用 / 总量 / 百分比 / 剩余天数）、`listeningPorts`、`tunEnabled`。
   页面组件不直接遍历 `proxies`，避免同类判断散落。
-- 出口卡片：左侧旗帜 logo（`egress.nodeFlag` 从节点名提取 regional indicator，缺失时回落地球图标）、
-  分组 + 节点名（`stripFlag` 去掉重复旗帜）、右侧大号延迟 + 5 格信号条 + 订阅用量，
-  点击任意处打开「切换节点」弹窗；「最快」chips 直接切换。卡片右上角一层 `primary/10` 柔光，
-  配合 `justify-between` 的等距留白，让大屏拉伸后依然有层次。
+- 出口卡片：`xl` 以上拆成左右两栏——左侧 128px 品牌栏（OneUI 简笔标 + 字号标 + 底部「当前出口 / 已连接」），
+  右侧依次是节点块（旗帜 logo、分组、节点名、大号延迟 + 5 格信号条）、操作行、订阅用量、「最快」chips。
+  节点名用 `egress.nodeFlag / stripFlag` 抽出旗帜当 logo，没有旗帜回落地球图标。
+  卡片右上角一层 `primary/10` 柔光；高度富余时节点块 `flex-1` 垂直居中、底部信息贴底，不会散成一片。
+  `xl` 以下回到单列（旗帜在左、延迟横排），避免 1024 宽度下两栏互相挤压。
 - 运行卡片：路由（`PATCH /configs { mode }`）与代理方式（普通 / 系统 / TUN）两组 Segmented，端口可点击复制；
   局域网开关走 `PATCH /configs { allow-lan }`，开启后显示实际监听地址（`bind-address:port`），
   若内核没配 `authentication` 则标「无认证」，提示公共网络风险。
