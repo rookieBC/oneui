@@ -72,7 +72,10 @@ features/*/            页面与业务组件
   `primaryGroup`（全局模式优先 `GLOBAL`，否则首个 `Selector`）、`providerOfNode`（节点 → 订阅）、
   `subscriptionUsage`（已用 / 总量 / 百分比 / 剩余天数）、`listeningPorts`、`tunEnabled`。
   页面组件不直接遍历 `proxies`，避免同类判断散落。
-- 出口卡片：节点名 + 延迟 + 所属订阅，点击任意处打开「切换节点」弹窗；「最快」chips 直接切换。
+- 出口卡片：左侧旗帜 logo（`egress.nodeFlag` 从节点名提取 regional indicator，缺失时回落地球图标）、
+  分组 + 节点名（`stripFlag` 去掉重复旗帜）、右侧大号延迟 + 5 格信号条 + 订阅用量，
+  点击任意处打开「切换节点」弹窗；「最快」chips 直接切换。卡片右上角一层 `primary/10` 柔光，
+  配合 `justify-between` 的等距留白，让大屏拉伸后依然有层次。
 - 运行卡片：路由（`PATCH /configs { mode }`）与代理方式（普通 / 系统 / TUN）两组 Segmented，端口可点击复制；
   局域网开关走 `PATCH /configs { allow-lan }`，开启后显示实际监听地址（`bind-address:port`），
   若内核没配 `authentication` 则标「无认证」，提示公共网络风险。

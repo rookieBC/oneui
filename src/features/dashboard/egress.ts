@@ -53,6 +53,18 @@ export function fastestNodes(
     .slice(0, limit)
 }
 
+const FLAG_PATTERN = /\p{Regional_Indicator}{2}\uFE0F?/u
+
+/** 节点名开头的旗帜 emoji，用来当卡片的「logo」。 */
+export function nodeFlag(name: string | undefined): string | undefined {
+  return name?.match(FLAG_PATTERN)?.[0]
+}
+
+/** 去掉旗帜后的节点名，避免和 logo 重复。 */
+export function stripFlag(name: string | undefined): string | undefined {
+  return name?.replace(FLAG_PATTERN, '').trim()
+}
+
 export function providerOfNode(
   providers: Record<string, ProxyProvider> | undefined,
   nodeName: string | undefined,
