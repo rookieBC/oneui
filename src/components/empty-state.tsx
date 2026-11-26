@@ -14,17 +14,17 @@ export function EmptyState({ icon, title, description, actions, className }: Emp
   return (
     <div
       className={cn(
-        'flex flex-col items-center justify-center gap-4 rounded-2xl border border-dashed border-border/80 bg-card/40 px-6 py-14 text-center',
+        'flex flex-col items-center justify-center gap-4 rounded-2xl border border-dashed border-border/80 bg-card/40 px-6 py-16 text-center',
         className,
       )}
     >
       {icon ? (
-        <div className="flex size-11 items-center justify-center rounded-xl bg-muted text-muted-foreground">
+        <div className="flex size-12 items-center justify-center rounded-xl bg-muted text-muted-foreground">
           {icon}
         </div>
       ) : null}
       <div className="flex max-w-sm flex-col gap-1.5">
-        <h3 className="text-sm font-semibold">{title}</h3>
+        <h3 className="text-base font-semibold">{title}</h3>
         {description ? (
           <p className="text-xs leading-relaxed text-muted-foreground">{description}</p>
         ) : null}

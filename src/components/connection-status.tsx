@@ -35,8 +35,8 @@ export function ConnectionStatus({ className, showVersion = false }: ConnectionS
         demo ? '演示模式 · 本地虚拟内核' : online && version ? `mihomo ${version}` : '点击配置连接'
       }
       className={cn(
-        'inline-flex h-7 max-w-[220px] items-center gap-2 rounded-full border border-border/80 bg-card/60 px-2.5 hover:bg-muted',
-        'text-[11px] font-medium text-muted-foreground transition-colors hover:text-foreground',
+        'inline-flex h-8 max-w-[240px] items-center gap-2 rounded-full border border-border/80 bg-card/60 px-3 hover:bg-muted',
+        'text-xs font-medium text-muted-foreground transition-colors hover:text-foreground',
         'focus-visible:ring-2 focus-visible:ring-ring/60 focus-visible:outline-none',
         className,
       )}

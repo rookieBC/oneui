@@ -36,7 +36,7 @@ export default function DashboardPage() {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-7">
       <PageHeader
         title="概览"
         description="实时掌握内核状态、流量与运行模式。"
@@ -63,7 +63,7 @@ export default function DashboardPage() {
 
       {!online ? <ConnectPrompt error={loading ? undefined : error} /> : null}
 
-      <section className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
+      <section className="grid grid-cols-2 gap-4 sm:gap-5 xl:grid-cols-4">
         <StatCard
           label="下载速度"
           value={online ? download.value : '—'}
@@ -102,14 +102,14 @@ export default function DashboardPage() {
         />
       </section>
 
-      <div className="grid gap-4 lg:grid-cols-3">
+      <div className="grid gap-5 lg:grid-cols-3">
         <Card className="lg:col-span-2">
           <CardHeader className="flex-row items-center justify-between gap-4 pb-0">
             <div className="flex flex-col gap-1">
               <CardTitle>实时流量</CardTitle>
               <p className="text-xs text-muted-foreground">最近 2.5 分钟</p>
             </div>
-            <div className="flex items-center gap-3 text-[11px]">
+            <div className="flex items-center gap-4 text-xs">
               <span className="flex items-center gap-1.5">
                 <span className="size-2 rounded-full bg-primary" />
                 <span className="text-muted-foreground">下载</span>
@@ -123,11 +123,11 @@ export default function DashboardPage() {
             </div>
           </CardHeader>
           <CardContent className="pt-4">
-            <TrafficChart samples={traffic.history} className="h-[220px] w-full" />
+            <TrafficChart samples={traffic.history} className="h-[260px] w-full" />
           </CardContent>
         </Card>
 
-        <div className="flex flex-col gap-4">
+        <div className="flex flex-col gap-5">
           <ModeCard />
           <SystemCard />
         </div>

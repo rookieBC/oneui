@@ -124,7 +124,7 @@ export default function SettingsPage() {
                   {confirmReset ? '确认清除？' : '清除本地数据'}
                 </Button>
                 {confirmReset ? (
-                  <span className="text-[11px] text-muted-foreground">再次点击以确认</span>
+                  <span className="text-xs text-muted-foreground">再次点击以确认</span>
                 ) : null}
               </div>
             </CardContent>

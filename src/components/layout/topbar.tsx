@@ -26,7 +26,7 @@ export function Topbar() {
   }, [label])
 
   return (
-    <header className="sticky top-0 z-30 flex h-14 shrink-0 items-center gap-3 border-b border-border/70 bg-background/80 px-4 backdrop-blur-md sm:px-6 lg:px-8">
+    <header className="sticky top-0 z-30 flex h-16 shrink-0 items-center gap-3 border-b border-border/70 bg-background/80 px-4 backdrop-blur-md sm:px-6 lg:px-8">
       <Button
         variant="ghost"
         size="icon-sm"
@@ -37,7 +37,7 @@ export function Topbar() {
         <Menu className="size-4" />
       </Button>
 
-      <div className="hidden items-center gap-2 text-sm lg:flex">
+      <div className="hidden items-center gap-2.5 text-sm lg:flex">
         <span className="text-muted-foreground">控制台</span>
         <span className="text-muted-foreground/40">/</span>
         <span className="font-medium">{label}</span>
@@ -45,7 +45,7 @@ export function Topbar() {
 
       <div className="flex items-center gap-2 lg:hidden">
         <BrandMark className="size-6" />
-        <span className="text-sm font-semibold tracking-tight">OneUI</span>
+        <span className="text-base font-semibold tracking-tight">OneUI</span>
       </div>
 
       <div className="ml-auto flex items-center gap-1.5">

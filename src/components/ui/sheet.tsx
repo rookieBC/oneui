@@ -21,13 +21,13 @@ export function Sheet({ open, onOpenChange, title, description, children, classN
         <DialogPrimitive.Overlay className="ui-overlay fixed inset-0 z-50 bg-overlay backdrop-blur-[2px]" />
         <DialogPrimitive.Content
           className={cn(
-            'ui-drawer fixed inset-y-0 left-0 z-50 flex w-[286px] max-w-[85vw] flex-col border-r border-border bg-card shadow-popover outline-none',
+            'ui-drawer fixed inset-y-0 left-0 z-50 flex w-[320px] max-w-[86vw] flex-col border-r border-border bg-card shadow-popover outline-none',
             className,
           )}
         >
-          <div className="flex items-start justify-between gap-3 p-5 pb-2">
+          <div className="flex items-start justify-between gap-3 p-6 pb-2">
             <div className="flex flex-col gap-1">
-              <DialogPrimitive.Title className="text-base font-semibold">
+              <DialogPrimitive.Title className="text-lg font-semibold">
                 {title}
               </DialogPrimitive.Title>
               {description ? (
@@ -40,7 +40,7 @@ export function Sheet({ open, onOpenChange, title, description, children, classN
               className="rounded-md p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
               aria-label="关闭菜单"
             >
-              <X className="size-4" />
+              <X className="size-[18px]" />
             </DialogPrimitive.Close>
           </div>
           {children}

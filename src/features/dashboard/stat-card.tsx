@@ -30,22 +30,22 @@ export function StatCard({
   tone = 'neutral',
 }: StatCardProps) {
   return (
-    <Card className="p-4 sm:p-5">
+    <Card className="p-5 sm:p-6">
       <div className="flex items-start justify-between gap-3">
         <span className="text-xs font-medium text-muted-foreground">{label}</span>
         <span
-          className={cn('flex size-8 items-center justify-center rounded-lg', toneStyles[tone])}
+          className={cn('flex size-9 items-center justify-center rounded-[10px]', toneStyles[tone])}
         >
-          <Icon className="size-4" />
+          <Icon className="size-[18px]" />
         </span>
       </div>
-      <div className="mt-3 flex items-baseline gap-1.5">
-        <span className="text-xl leading-none font-semibold tracking-tight tabular-nums sm:text-[22px]">
+      <div className="mt-4 flex items-baseline gap-2">
+        <span className="text-xl leading-none font-semibold tracking-tight tabular-nums sm:text-2xl">
           {value}
         </span>
         {unit ? <span className="text-xs text-muted-foreground">{unit}</span> : null}
       </div>
-      {hint ? <p className="mt-2 text-[11px] text-muted-foreground/70">{hint}</p> : null}
+      {hint ? <p className="mt-2 text-xs text-muted-foreground/70">{hint}</p> : null}
     </Card>
   )
 }

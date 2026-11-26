@@ -32,8 +32,8 @@ export function ProxyNode({ proxy, selected, selectable, layout, onSelect }: Pro
       title={`${proxy.type}${proxy.udp ? ' · UDP' : ''}${delay === undefined ? '' : ` · ${delayTitle(delay)}`}`}
       aria-pressed={selected}
       className={cn(
-        'group flex min-w-0 items-center gap-2 rounded-lg border text-left transition-colors',
-        layout === 'grid' ? 'h-10 px-2.5' : 'h-9 px-2.5',
+        'group flex min-w-0 items-center gap-2.5 rounded-[10px] border text-left transition-colors',
+        layout === 'grid' ? 'h-11 px-3' : 'h-10 px-3',
         selected ? 'border-primary/50 bg-primary/10' : 'border-border/60 bg-muted/30',
         selectable
           ? 'cursor-pointer focus-visible:ring-2 focus-visible:ring-ring/60 focus-visible:outline-none'
@@ -42,10 +42,7 @@ export function ProxyNode({ proxy, selected, selectable, layout, onSelect }: Pro
       )}
     >
       <span
-        className={cn(
-          'size-1.5 shrink-0 rounded-full',
-          selected ? 'bg-primary' : 'bg-foreground/20',
-        )}
+        className={cn('size-2 shrink-0 rounded-full', selected ? 'bg-primary' : 'bg-foreground/20')}
       />
       <span
         className={cn(
@@ -56,13 +53,13 @@ export function ProxyNode({ proxy, selected, selectable, layout, onSelect }: Pro
         {proxy.name}
       </span>
       {reference || builtin ? (
-        <span className="ml-auto shrink-0 rounded bg-muted px-1.5 py-0.5 text-[10px] leading-none text-muted-foreground/70">
+        <span className="ml-auto shrink-0 rounded-md bg-muted px-2 py-1 text-xs leading-none text-muted-foreground/70">
           {reference ? '组' : builtin}
         </span>
       ) : (
         <span
           className={cn(
-            'ml-auto shrink-0 rounded px-1.5 py-0.5 font-mono text-[10px] leading-none tabular-nums',
+            'ml-auto shrink-0 rounded-md px-2 py-1 font-mono text-xs leading-none tabular-nums',
             LATENCY_CHIP[tone],
           )}
         >

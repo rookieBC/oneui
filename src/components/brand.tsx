@@ -12,7 +12,7 @@ export function BrandMark({ className }: BrandMarkProps) {
   return (
     <svg
       viewBox="0 0 64 64"
-      className={cn('size-8 shrink-0', className)}
+      className={cn('size-9 shrink-0', className)}
       role="img"
       aria-label="OneUI"
     >
@@ -53,10 +53,8 @@ export function Brand({ className }: { className?: string }) {
     <div className={cn('flex items-center gap-2.5', className)}>
       <BrandMark />
       <div className="flex flex-col leading-none">
-        <span className="text-[15px] font-semibold tracking-tight">OneUI</span>
-        <span className="mt-0.5 text-[10px] tracking-wide text-muted-foreground">
-          mihomo 控制台
-        </span>
+        <span className="text-[17px] font-semibold tracking-tight">OneUI</span>
+        <span className="mt-0.5 text-2xs tracking-wide text-muted-foreground">mihomo 控制台</span>
       </div>
     </div>
   )

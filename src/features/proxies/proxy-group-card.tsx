@@ -39,24 +39,24 @@ export function ProxyGroupCard({
 
   return (
     <Card className="overflow-hidden">
-      <div className="flex items-center gap-3 border-b border-border/60 px-4 py-3">
+      <div className="flex items-center gap-3.5 border-b border-border/60 px-5 py-4">
         <div
           className={cn(
-            'flex size-8 shrink-0 items-center justify-center rounded-lg',
+            'flex size-9 shrink-0 items-center justify-center rounded-[10px]',
             meta.selectable ? 'bg-primary/10 text-primary' : 'bg-muted text-muted-foreground',
           )}
         >
-          <Icon className="size-4" />
+          <Icon className="size-[18px]" />
         </div>
 
         <div className="min-w-0 flex-1">
           <div className="flex min-w-0 items-center gap-2">
-            <h2 className="truncate text-[13px] font-semibold">{group.name}</h2>
+            <h2 className="truncate text-sm font-semibold">{group.name}</h2>
             <Badge variant={meta.selectable ? 'primary' : 'neutral'} className="shrink-0">
               {meta.label}
             </Badge>
           </div>
-          <div className="mt-1 flex min-w-0 items-center gap-1.5 text-[11px] text-muted-foreground">
+          <div className="mt-1 flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground">
             <span className="shrink-0">{meta.selectable ? '当前' : '自动'}</span>
             <span className="truncate font-mono text-foreground/80">{group.now ?? '—'}</span>
             {currentDelay ? (
@@ -69,7 +69,7 @@ export function ProxyGroupCard({
           </div>
         </div>
 
-        <div className="flex shrink-0 items-center gap-0.5">
+        <div className="flex shrink-0 items-center gap-1">
           <Tooltip label={meta.selectable ? '测试本组延迟' : '自动测速中，可手动刷新延迟'}>
             <Button
               variant="ghost"
@@ -78,11 +78,7 @@ export function ProxyGroupCard({
               disabled={testing}
               aria-label={`测试 ${group.name} 延迟`}
             >
-              {testing ? (
-                <Loader2 className="size-3.5 animate-spin" />
-              ) : (
-                <Gauge className="size-3.5" />
-              )}
+              {testing ? <Loader2 className="size-4 animate-spin" /> : <Gauge className="size-4" />}
             </Button>
           </Tooltip>
           <Button
@@ -91,7 +87,9 @@ export function ProxyGroupCard({
             onClick={onToggleCollapse}
             aria-label={collapsed ? '展开分组' : '收起分组'}
           >
-            <ChevronDown className={cn('size-4 transition-transform', collapsed && '-rotate-90')} />
+            <ChevronDown
+              className={cn('size-[18px] transition-transform', collapsed && '-rotate-90')}
+            />
           </Button>
         </div>
       </div>
@@ -99,8 +97,8 @@ export function ProxyGroupCard({
       {collapsed ? null : (
         <div
           className={cn(
-            'p-2.5',
-            layout === 'grid' ? 'grid grid-cols-1 gap-1.5 sm:grid-cols-2' : 'flex flex-col gap-1',
+            'p-3',
+            layout === 'grid' ? 'grid grid-cols-1 gap-2 sm:grid-cols-2' : 'flex flex-col gap-1',
           )}
         >
           {nodes.map((node) => (

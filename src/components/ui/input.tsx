@@ -8,7 +8,7 @@ export function Input({ className, type = 'text', ...props }: ComponentProps<'in
       type={type}
       className={cn(
         'border-input bg-background/60 text-foreground placeholder:text-muted-foreground/60',
-        'h-9 w-full rounded-lg border px-3 text-sm shadow-xs transition-shadow',
+        'h-10 w-full rounded-[10px] border px-3.5 text-sm shadow-xs transition-shadow',
         'focus-visible:border-ring/70 focus-visible:ring-2 focus-visible:ring-ring/25 focus-visible:outline-none',
         'disabled:cursor-not-allowed disabled:opacity-60',
         className,

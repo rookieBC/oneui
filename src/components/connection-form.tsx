@@ -93,7 +93,7 @@ export function ConnectionForm({ onDone, className }: ConnectionFormProps) {
 
   return (
     <form
-      className={cn('flex flex-col gap-4', className)}
+      className={cn('flex flex-col gap-5', className)}
       onSubmit={(event) => {
         event.preventDefault()
         handleSave()
@@ -153,9 +153,9 @@ export function ConnectionForm({ onDone, className }: ConnectionFormProps) {
         </div>
       </Field>
 
-      <div className="rounded-lg border border-border/70 bg-muted/40 px-3 py-2.5 text-[11px] leading-relaxed text-muted-foreground">
+      <div className="rounded-xl border border-border/70 bg-muted/40 px-4 py-3 text-xs leading-relaxed text-muted-foreground">
         <p className="mb-1 font-medium text-foreground/80">内核侧需要开启</p>
-        <pre className="font-mono text-[11px] leading-relaxed">
+        <pre className="font-mono text-xs leading-relaxed">
           {`external-controller: 0.0.0.0:9090\nexternal-ui: ui`}
         </pre>
         <a

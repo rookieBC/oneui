@@ -14,7 +14,7 @@ export function PageHeader({ title, description, badge, actions, className }: Pa
   return (
     <header
       className={cn(
-        'mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between',
+        'mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between',
         className,
       )}
     >

@@ -9,9 +9,9 @@ import { useSettingsStore } from '@/stores/settings'
 
 function Row({ label, value }: { label: string; value: ReactNode }) {
   return (
-    <div className="flex items-center justify-between gap-4 border-b border-border/50 py-2 last:border-0 last:pb-0">
-      <span className="text-[11px] text-muted-foreground">{label}</span>
-      <span className="truncate font-mono text-[11px] tabular-nums">{value}</span>
+    <div className="flex items-center justify-between gap-4 border-b border-border/50 py-2.5 last:border-0 last:pb-0">
+      <span className="text-xs text-muted-foreground">{label}</span>
+      <span className="truncate font-mono text-xs tabular-nums">{value}</span>
     </div>
   )
 }

@@ -29,15 +29,15 @@ export function AppShell() {
     <div className="min-h-svh">
       <Sidebar />
 
-      <div className="flex min-h-svh flex-col lg:pl-[236px]">
+      <div className="flex min-h-svh flex-col lg:pl-[264px]">
         <DemoBanner />
         <Topbar />
-        <main className="mx-auto w-full max-w-[1440px] flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+        <main className="mx-auto w-full max-w-[1440px] flex-1 px-4 py-7 sm:px-6 lg:px-10 lg:py-10">
           <Suspense fallback={<RouteFallback />}>
             <Outlet />
           </Suspense>
         </main>
-        <footer className="mx-auto w-full max-w-[1440px] px-4 pb-6 text-[11px] text-muted-foreground/60 sm:px-6 lg:px-8">
+        <footer className="mx-auto w-full max-w-[1440px] px-4 pb-8 text-xs text-muted-foreground/60 sm:px-6 lg:px-8">
           OneUI · 为 mihomo 打造的现代控制台
         </footer>
       </div>

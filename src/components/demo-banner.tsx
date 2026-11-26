@@ -10,7 +10,7 @@ export function DemoBanner() {
   if (!active) return null
 
   return (
-    <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 border-b border-warning/25 bg-warning/10 px-4 py-1.5 text-[11px]">
+    <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 border-b border-warning/30 bg-warning/15 px-4 py-2 text-xs">
       <Sparkles className="size-3.5 shrink-0 text-warning" />
       <span className="font-medium">演示模式</span>
       <span className="hidden text-muted-foreground sm:inline">数据为虚构，操作仅影响当前页面</span>

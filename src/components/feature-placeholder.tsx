@@ -39,13 +39,13 @@ export function FeaturePlaceholder({
 
       <Card className="relative overflow-hidden">
         <div className="pointer-events-none absolute -top-32 -right-24 size-72 rounded-full bg-primary/8 blur-3xl" />
-        <div className="relative grid gap-8 p-6 sm:p-8 lg:grid-cols-[1.15fr_1fr] lg:items-center">
+        <div className="relative grid gap-8 p-6 sm:p-10 lg:grid-cols-[1.15fr_1fr] lg:items-center">
           <div className="space-y-4">
-            <div className="flex size-12 items-center justify-center rounded-2xl bg-primary/10 text-primary">
+            <div className="flex size-14 items-center justify-center rounded-2xl bg-primary/10 text-primary">
               <Icon className="size-6" />
             </div>
             <div className="max-w-md space-y-2">
-              <h2 className="text-lg font-semibold tracking-tight">{title}正在开发中</h2>
+              <h2 className="text-xl font-semibold tracking-tight">{title}正在开发中</h2>
               <p className="text-sm leading-relaxed text-muted-foreground">{description}</p>
             </div>
             <div className="flex flex-wrap items-center gap-2">
@@ -57,14 +57,14 @@ export function FeaturePlaceholder({
                 <PlugZap className="size-3.5" />
                 连接内核
               </button>
-              <span className="text-[11px] text-muted-foreground/60">
+              <span className="text-xs text-muted-foreground/60">
                 API 层已就绪，界面将在下一阶段完成
               </span>
             </div>
           </div>
 
           <div className="rounded-xl border border-border/70 bg-muted/30 p-5">
-            <p className="text-[10px] font-semibold tracking-[0.16em] text-muted-foreground/70 uppercase">
+            <p className="text-2xs font-semibold tracking-[0.16em] text-muted-foreground/70 uppercase">
               即将支持
             </p>
             <ul className="mt-3 space-y-2.5">

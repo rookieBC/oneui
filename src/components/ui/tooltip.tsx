@@ -29,7 +29,7 @@ export function Tooltip({ label, children, side = 'top', align = 'center' }: Too
           sideOffset={6}
           className={cn(
             'z-50 rounded-md border border-border bg-popover text-popover-foreground shadow-popover',
-            'px-2 py-1 text-xs',
+            'px-2.5 py-1.5 text-xs',
           )}
         >
           {label}

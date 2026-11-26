@@ -37,9 +37,9 @@ export function ModeCard() {
           onChange={(next) => setMode.mutate(next)}
           className="w-full"
         />
-        <p className="text-[11px] leading-relaxed text-muted-foreground">{MODE_HINTS[mode]}</p>
+        <p className="text-xs leading-relaxed text-muted-foreground">{MODE_HINTS[mode]}</p>
         {setMode.isError ? (
-          <p className="text-[11px] text-danger">{describeError(setMode.error)}</p>
+          <p className="text-xs text-danger">{describeError(setMode.error)}</p>
         ) : null}
       </CardContent>
     </Card>

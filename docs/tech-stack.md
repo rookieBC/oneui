@@ -92,6 +92,10 @@ features/*/            页面与业务组件
 - 颜色只使用语义令牌（`bg-card`、`text-muted-foreground`、`text-danger`…），禁止散落的十六进制色值。
 - 令牌定义在 `src/index.css` 的 `@theme inline` 与 `:root` / `.dark` 中。
 - 组件变体用 `cva`，类合并统一用 `cn()`。
+- 字号只用排版刻度，禁止 `text-[13px]` 这类一次性取值：
+  `text-2xs` 11 / `text-xs` 13 / `text-sm` 15 / `text-base` 16 / `text-lg` 18 / `text-xl` 24 / `text-2xl` 28。
+  刻度在 `src/index.css` 覆盖 Tailwind 默认值（默认 `xs/sm` 偏小，长时间阅读易疲劳）。
+- 正文与控件默认落在 15px（`text-sm`），辅助信息不低于 11px；新增界面时随组件走，不再单独指定字号。
 
 ### 代码风格
 

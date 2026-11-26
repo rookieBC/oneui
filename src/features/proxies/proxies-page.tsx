@@ -34,16 +34,16 @@ const SORT_OPTIONS: { value: SortMode; label: string }[] = [
 function GroupSkeleton() {
   return (
     <div className="animate-pulse rounded-xl border border-border/60 bg-card">
-      <div className="flex items-center gap-3 border-b border-border/60 px-4 py-3">
-        <div className="size-8 rounded-lg bg-muted" />
+      <div className="flex items-center gap-3 border-b border-border/60 px-5 py-4">
+        <div className="size-9 rounded-[10px] bg-muted" />
         <div className="flex-1 space-y-2">
           <div className="h-3.5 w-32 rounded bg-muted" />
           <div className="h-2.5 w-48 rounded bg-muted" />
         </div>
       </div>
-      <div className="grid grid-cols-1 gap-1.5 p-2.5 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-2 p-3 sm:grid-cols-2">
         {Array.from({ length: 6 }).map((_, index) => (
-          <div key={index} className="h-10 rounded-lg bg-muted/60" />
+          <div key={index} className="h-11 rounded-[10px] bg-muted/60" />
         ))}
       </div>
     </div>
@@ -124,7 +124,7 @@ export default function ProxiesPage() {
       : '浏览代理组与节点，按延迟挑选最快的线路。'
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-6">
       <PageHeader
         title="代理"
         description={headerDescription}
@@ -143,7 +143,7 @@ export default function ProxiesPage() {
             isLoading={testingAll}
             disabled={!online || groups.length === 0}
           >
-            {testingAll ? null : <Gauge className="size-3.5" />}
+            {testingAll ? null : <Gauge className="size-4" />}
             全部测速
           </Button>
         }
@@ -154,12 +154,12 @@ export default function ProxiesPage() {
       {online ? (
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
           <div className="relative sm:max-w-xs sm:flex-1">
-            <Search className="pointer-events-none absolute top-1/2 left-3 size-3.5 -translate-y-1/2 text-muted-foreground" />
+            <Search className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted-foreground" />
             <Input
               value={query}
               onChange={(event) => setQuery(event.target.value)}
               placeholder="搜索节点、分组…"
-              className="pl-9"
+              className="pl-10"
               aria-label="搜索节点"
             />
           </div>
@@ -184,13 +184,13 @@ export default function ProxiesPage() {
                   aria-pressed={layout === option.value}
                   onClick={() => setLayout(option.value)}
                   className={cn(
-                    'flex size-7 items-center justify-center rounded-md transition-colors',
+                    'flex size-8 items-center justify-center rounded-md transition-colors',
                     layout === option.value
                       ? 'bg-muted text-foreground'
                       : 'text-muted-foreground hover:text-foreground',
                   )}
                 >
-                  <option.icon className="size-3.5" />
+                  <option.icon className="size-4" />
                 </button>
               ))}
             </div>

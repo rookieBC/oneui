@@ -6,7 +6,7 @@ import type { TrafficSample } from '@/lib/mihomo/types'
 
 /** Must match the rolling window in `useTrafficStream`. */
 const WINDOW_SECONDS = 150
-const PADDING = { top: 10, right: 68, bottom: 20, left: 0 }
+const PADDING = { top: 12, right: 76, bottom: 24, left: 0 }
 
 function niceMax(value: number): number {
   const safe = Math.max(value, 16 * 1024)
@@ -86,7 +86,7 @@ function drawChart(
   const dataMax = samples.reduce((max, sample) => Math.max(max, sample.down, sample.up), 0)
   const maxValue = niceMax(dataMax)
 
-  ctx.font = '10px ui-monospace, SFMono-Regular, Menlo, monospace'
+  ctx.font = '11px ui-monospace, SFMono-Regular, Menlo, monospace'
   ctx.textBaseline = 'middle'
   ctx.textAlign = 'right'
   ctx.lineWidth = 1
@@ -105,14 +105,14 @@ function drawChart(
 
   ctx.textAlign = 'left'
   ctx.fillStyle = colors.label
-  ctx.fillText('2.5 分钟前', PADDING.left, height - 8)
+  ctx.fillText('2.5 分钟前', PADDING.left, height - 10)
   ctx.textAlign = 'right'
-  ctx.fillText('现在', width - PADDING.right, height - 8)
+  ctx.fillText('现在', width - PADDING.right, height - 10)
 
   if (samples.length === 0) {
     ctx.textAlign = 'center'
     ctx.fillStyle = colors.label
-    ctx.font = '12px ui-sans-serif, system-ui, sans-serif'
+    ctx.font = '13px ui-sans-serif, system-ui, sans-serif'
     ctx.fillText('等待内核数据…', PADDING.left + plotWidth / 2, PADDING.top + plotHeight / 2)
     return
   }

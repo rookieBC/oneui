@@ -20,12 +20,12 @@ export function ConnectPrompt({ error }: ConnectPromptProps) {
   return (
     <Card className="relative overflow-hidden border-primary/25">
       <div className="pointer-events-none absolute -top-24 -right-16 size-64 rounded-full bg-primary/10 blur-3xl" />
-      <div className="relative flex flex-col gap-5 p-6 sm:flex-row sm:items-center sm:gap-6">
-        <div className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary">
+      <div className="relative flex flex-col gap-5 p-6 sm:flex-row sm:items-center sm:gap-7 sm:p-8">
+        <div className="flex size-14 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary">
           <Zap className="size-6" />
         </div>
         <div className="min-w-0 flex-1 space-y-1.5">
-          <h2 className="text-base font-semibold">
+          <h2 className="text-lg font-semibold">
             {endpoint ? '无法连接到 mihomo 内核' : '还没有连接到 mihomo 内核'}
           </h2>
           <p className="text-sm leading-relaxed text-muted-foreground">
@@ -43,10 +43,10 @@ export function ConnectPrompt({ error }: ConnectPromptProps) {
             </a>
           </p>
           {endpoint && error ? (
-            <p className="font-mono text-[11px] break-all text-danger">{describeError(error)}</p>
+            <p className="font-mono text-xs break-all text-danger">{describeError(error)}</p>
           ) : null}
           {!endpoint && error ? (
-            <p className="text-[11px] text-muted-foreground/70">
+            <p className="text-xs text-muted-foreground/70">
               已自动探测当前站点，未发现可用的 mihomo API。
             </p>
           ) : null}
