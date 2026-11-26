@@ -53,6 +53,17 @@ features/*/            页面与业务组件
 - 所有 query key 由 `mihomoKeys` 生成，key 中包含 `baseUrl`，切换控制器天然隔离缓存。
 - API 客户端无状态：endpoint / secret 变化时通过 `useMemo` 重建，不在模块级缓存。
 
+### 演示模式
+
+目的是让配色与布局评审不依赖真实内核：
+
+- `src/lib/demo/fixtures.json` 是唯一数据源，`?demo` 演示与 `pnpm mock` 共用。
+- 演示客户端（`lib/demo/demo-client.ts`）继承 `MihomoClient`，通过注入 `fetchImpl`
+  把请求交给内存实现，因此 REST 解析、鉴权、错误处理代码全部照常执行。
+- 演示模式下 `client.kind === 'demo'`，流量 / 内存流改由本地定时器模拟，不建立 WebSocket。
+- 演示状态只存在于内存，不写入 localStorage；`?demo` 不进入持久化配置。
+- 顶部横幅始终可见，保存真实连接配置会自动退出演示。
+
 ### 连接与安全
 
 - endpoint 为空表示「当前站点」，用于 mihomo 直接托管 UI 的场景；首次加载会自动探测 `/version`。

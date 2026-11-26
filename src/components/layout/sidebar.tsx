@@ -6,6 +6,7 @@ import { ThemeToggle } from '@/components/theme-toggle'
 import { useCoreStatus } from '@/hooks/use-mihomo'
 import { endpointLabel } from '@/lib/mihomo/client'
 import { APP_VERSION } from '@/lib/constants'
+import { useDemoStore } from '@/stores/demo'
 import { useSettingsStore } from '@/stores/settings'
 import { useUiStore } from '@/stores/ui'
 
@@ -15,10 +16,11 @@ import { NavList } from './nav-list'
 export function Sidebar() {
   const { online, loading, version } = useCoreStatus()
   const endpoint = useSettingsStore((state) => state.endpoint)
+  const demo = useDemoStore((state) => state.active)
   const openConnectionDialog = useUiStore((state) => state.openConnectionDialog)
 
-  const status = loading ? 'loading' : online ? 'online' : 'offline'
-  const statusText = loading ? '连接中…' : online ? '已连接' : '未连接'
+  const status = demo || online ? 'online' : loading ? 'loading' : 'offline'
+  const statusText = demo ? '演示模式' : loading ? '连接中…' : online ? '已连接' : '未连接'
 
   return (
     <aside className="fixed inset-y-0 left-0 z-40 hidden w-[236px] flex-col border-r border-border/70 bg-card/35 backdrop-blur-xl lg:flex">
@@ -42,9 +44,11 @@ export function Sidebar() {
             <ChevronRight className="size-3.5 text-muted-foreground" />
           </span>
           <span className="mt-1.5 block truncate font-mono text-[11px] text-muted-foreground">
-            {online
-              ? `${endpointLabel(endpoint)}${version ? ` · ${version}` : ''}`
-              : '点击配置控制器'}
+            {demo
+              ? '本地虚拟内核 · 数据为虚构'
+              : online
+                ? `${endpointLabel(endpoint)}${version ? ` · ${version}` : ''}`
+                : '点击配置控制器'}
           </span>
         </button>
 

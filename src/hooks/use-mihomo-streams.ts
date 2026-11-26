@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 
 import { useMihomoClient } from '@/hooks/use-mihomo'
 import { useStream } from '@/hooks/use-stream'
@@ -28,7 +28,8 @@ export interface TrafficStream {
 export function useTrafficStream(enabled: boolean): TrafficStream {
   const client = useMihomoClient()
   const [states, setStates] = useState<Map<string, TrafficState>>(() => new Map())
-  const [status, setStatus] = useState<StreamStatus>('closed')
+  const [streamStatus, setStreamStatus] = useState<StreamStatus>('closed')
+  const simulated = client.kind === 'demo'
 
   const handleMessage = useCallback(
     (next: TrafficSample) => {
@@ -46,10 +47,31 @@ export function useTrafficStream(enabled: boolean): TrafficStream {
     [client.baseUrl],
   )
 
-  useStream<TrafficSample>(enabled ? client.trafficUrl() : null, handleMessage, setStatus)
+  useStream<TrafficSample>(
+    enabled && !simulated ? client.trafficUrl() : null,
+    handleMessage,
+    setStreamStatus,
+  )
+
+  // Demo mode has no WebSocket: generate a believable 1s stream locally.
+  useEffect(() => {
+    if (!simulated || !enabled) return
+    let tick = 0
+    const emit = () => {
+      tick += 1
+      handleMessage({
+        down:
+          240_000 + Math.round(Math.sin(tick / 3) * 120_000) + Math.round(Math.random() * 40_000),
+        up: 40_000 + Math.round(Math.cos(tick / 4) * 25_000) + Math.round(Math.random() * 8_000),
+      })
+    }
+    emit()
+    const timer = setInterval(emit, 1000)
+    return () => clearInterval(timer)
+  }, [simulated, enabled, handleMessage])
 
   const current = states.get(client.baseUrl) ?? EMPTY_TRAFFIC
-  return { ...current, status }
+  return { ...current, status: simulated ? (enabled ? 'open' : 'closed') : streamStatus }
 }
 
 const EMPTY_MEMORY: MemorySample = { inuse: 0 }
@@ -63,7 +85,8 @@ export interface MemoryStream {
 export function useMemoryStream(enabled: boolean): MemoryStream {
   const client = useMihomoClient()
   const [states, setStates] = useState<Map<string, MemorySample>>(() => new Map())
-  const [status, setStatus] = useState<StreamStatus>('closed')
+  const [streamStatus, setStreamStatus] = useState<StreamStatus>('closed')
+  const simulated = client.kind === 'demo'
 
   const handleMessage = useCallback(
     (next: MemorySample) => {
@@ -76,7 +99,29 @@ export function useMemoryStream(enabled: boolean): MemoryStream {
     [client.baseUrl],
   )
 
-  useStream<MemorySample>(enabled ? client.memoryUrl() : null, handleMessage, setStatus)
+  useStream<MemorySample>(
+    enabled && !simulated ? client.memoryUrl() : null,
+    handleMessage,
+    setStreamStatus,
+  )
 
-  return { sample: states.get(client.baseUrl) ?? EMPTY_MEMORY, status }
+  useEffect(() => {
+    if (!simulated || !enabled) return
+    let tick = 0
+    const emit = () => {
+      tick += 1
+      handleMessage({
+        inuse: 12_582_912 + tick * 2048 + Math.round(Math.sin(tick / 5) * 524_288),
+        oslimit: 0,
+      })
+    }
+    emit()
+    const timer = setInterval(emit, 1000)
+    return () => clearInterval(timer)
+  }, [simulated, enabled, handleMessage])
+
+  return {
+    sample: states.get(client.baseUrl) ?? EMPTY_MEMORY,
+    status: simulated ? (enabled ? 'open' : 'closed') : streamStatus,
+  }
 }

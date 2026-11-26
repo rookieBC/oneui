@@ -90,6 +90,8 @@ function messageForStatus(status: number, body: string | undefined): string {
  * and share it through React Query instead of storing it in global state.
  */
 export class MihomoClient {
+  /** `demo` identifies the in-memory fixture client used for design reviews. */
+  readonly kind: 'http' | 'demo' = 'http'
   readonly baseUrl: string
   private readonly secret: string
   private readonly fetchImpl: typeof fetch

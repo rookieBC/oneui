@@ -1,4 +1,4 @@
-import { NavLink } from 'react-router'
+import { NavLink, useLocation } from 'react-router'
 
 import { navSections } from '@/app/nav'
 import { cn } from '@/lib/cn'
@@ -9,6 +9,8 @@ interface NavListProps {
 }
 
 export function NavList({ onNavigate, className }: NavListProps) {
+  const { search } = useLocation()
+
   return (
     <nav className={cn('flex flex-1 flex-col gap-5 overflow-y-auto px-3 py-2', className)}>
       {navSections.map((section) => (
@@ -20,7 +22,7 @@ export function NavList({ onNavigate, className }: NavListProps) {
             {section.items.map((item) => (
               <li key={item.to}>
                 <NavLink
-                  to={item.to}
+                  to={{ pathname: item.to, search }}
                   end={item.end}
                   onClick={onNavigate}
                   className={({ isActive }) =>

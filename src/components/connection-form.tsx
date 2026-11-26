@@ -7,6 +7,7 @@ import { Field, Input } from '@/components/ui/input'
 import { mihomoKeys } from '@/hooks/use-mihomo'
 import { cn } from '@/lib/cn'
 import { describeError, MihomoClient, normalizeEndpoint } from '@/lib/mihomo/client'
+import { useDemoStore } from '@/stores/demo'
 import { useSettingsStore } from '@/stores/settings'
 
 interface TestResult {
@@ -84,6 +85,7 @@ export function ConnectionForm({ onDone, className }: ConnectionFormProps) {
       return
     }
 
+    useDemoStore.getState().disable()
     setConnection(endpoint, secret)
     void queryClient.invalidateQueries({ queryKey: mihomoKeys.all })
     onDone?.()

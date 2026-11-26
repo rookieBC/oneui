@@ -2,8 +2,10 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useMemo } from 'react'
 
 import { DEFAULT_TEST_URL } from '@/lib/constants'
+import { getDemoClient } from '@/lib/demo/demo-client'
 import { MihomoClient, type MihomoClientOptions } from '@/lib/mihomo/client'
 import type { ConfigSummary, Proxy, ProxyMode } from '@/lib/mihomo/types'
+import { useDemoStore } from '@/stores/demo'
 import { useSettingsStore } from '@/stores/settings'
 
 export const mihomoKeys = {
@@ -17,15 +19,20 @@ export const mihomoKeys = {
   connections: (baseUrl: string) => [...mihomoKeys.all, baseUrl, 'connections'] as const,
 }
 
-/** The single API client for the currently configured endpoint. */
+/**
+ * The single API client for the current mode: a real HTTP client for the
+ * configured endpoint, or the in-memory demo client when `?demo` is active.
+ */
 export function useMihomoClient(): MihomoClient {
   const endpoint = useSettingsStore((state) => state.endpoint)
   const secret = useSettingsStore((state) => state.secret)
+  const demo = useDemoStore((state) => state.active)
 
   return useMemo<MihomoClient>(() => {
+    if (demo) return getDemoClient()
     const options: MihomoClientOptions = { endpoint, secret }
     return new MihomoClient(options)
-  }, [endpoint, secret])
+  }, [demo, endpoint, secret])
 }
 
 export function useVersionQuery() {

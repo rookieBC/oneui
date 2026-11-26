@@ -15,6 +15,7 @@ OneUI 直接连接 mihomo 的 `external-controller`，不需要额外后端；�
 - **为高频数据设计**：流量 / 内存使用 WebSocket 实时流，页面不可见时自动断开，重连带指数退避。
 - **视觉完全自控**：Tailwind v4 设计令牌 + Radix primitives，深浅色一致、无组件库皮肤。
 - **代理页**：分组卡片、延迟分档、整组测速、搜索 / 排序 / 网格与列表切换，选中即时生效。
+- **演示模式**：任意页面加 `?demo` 即进入内置的内存演示内核，看到完整虚拟数据，无需部署或连接任何服务。
 - **连接即用**：自动探测同源 mihomo API；手动填写地址与密钥后立即生效，配置只保存在本地。
 - **按路由分包**：首屏只加载概览，其余页面按需加载；图表使用 Canvas 自绘，避免引入图表库。
 - **中文优先**：界面文案默认中文，排版针对中文与等宽数字优化。
@@ -57,16 +58,29 @@ pnpm format     # Prettier 格式化
 > 如果你本机设置了 `http_proxy` / `https_proxy` 但代理不可用，安装依赖时可能需要临时取消：
 > `env -u http_proxy -u https_proxy pnpm install`。
 
-### 本地预览（不需要真实内核）
+### 直接看演示数据（推荐）
 
-仓库自带一个零依赖的 mock 内核，包含真实感的代理组、延迟、订阅与 WebSocket 流量数据：
+不需要连接任何内核，任意页面 URL 加上 `?demo` 即可，例如：
+
+```text
+http://localhost:5173/proxies?demo
+```
+
+此时会启用内置的**内存演示内核**：分组、节点、延迟、流量都是虚构数据，切换节点、
+测速、切换模式都可以交互，但只影响当前页面。顶部横幅可随时退出演示。
+
+演示数据与 mock 内核共用 `src/lib/demo/fixtures.json`，修改一处即可同时生效。
+
+### 更真实的联调：mock 内核
+
+需要真实 HTTP / WebSocket 行为时，可以启动仓库自带的零依赖 mock 内核：
 
 ```bash
 pnpm mock   # 终端 1：http://127.0.0.1:9090
 pnpm dev    # 终端 2：http://localhost:5173
 ```
 
-打开 UI 后在「配置连接」里填入 `127.0.0.1:9090`、密钥留空即可。mock 覆盖
+在「配置连接」里填入 `127.0.0.1:9090`、密钥留空即可。mock 覆盖
 `/version`、`/configs`、`/proxies`、`/providers/*`、`/rules`、`/connections` 以及
 `/traffic`、`/memory`、`/logs` 三个 WebSocket 流。
 
@@ -123,7 +137,8 @@ src/
 │   ├── mihomo/           # REST 客户端、流式连接、类型定义
 │   ├── cn.ts             # class 合并
 │   └── format.ts         # 字节 / 速率 / 时长格式化
-└── stores/               # Zustand：连接配置、主题、UI 状态
+├── lib/demo/             # 演示模式：固定数据 + 内存版 mihomo API
+└── stores/               # Zustand：连接配置、主题、演示模式、UI 状态
 
 mock/server.mjs           # 零依赖的模拟内核，用于本地预览与截图
 ```
@@ -137,6 +152,7 @@ mock/server.mjs           # 零依赖的模拟内核，用于本地预览与截�
 ## 路线图
 
 - [x] 项目骨架、设计令牌、深浅色、响应式外壳
+- [x] 演示模式（`?demo`）与 mock 内核，支持无内核视觉评审
 - [x] mihomo API 客户端与连接配置持久化
 - [x] 概览：实时流量、内存、连接数、运行模式切换
 - [x] 代理：分组 / 节点网格、延迟测试、快速切换

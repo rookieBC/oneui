@@ -1,10 +1,10 @@
-import { PlugZap, Zap } from 'lucide-react'
+import { ExternalLink, PlugZap, Sparkles, Zap } from 'lucide-react'
 
+import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
-import { buttonVariants } from '@/components/ui/button'
-import { cn } from '@/lib/cn'
 import { LINKS } from '@/lib/constants'
 import { describeError } from '@/lib/mihomo/client'
+import { useDemoStore } from '@/stores/demo'
 import { useSettingsStore } from '@/stores/settings'
 import { useUiStore } from '@/stores/ui'
 
@@ -14,6 +14,7 @@ interface ConnectPromptProps {
 
 export function ConnectPrompt({ error }: ConnectPromptProps) {
   const openConnectionDialog = useUiStore((state) => state.openConnectionDialog)
+  const enableDemo = useDemoStore((state) => state.enable)
   const endpoint = useSettingsStore((state) => state.endpoint)
 
   return (
@@ -31,6 +32,15 @@ export function ConnectPrompt({ error }: ConnectPromptProps) {
             {endpoint
               ? '请确认 external-controller 地址、密钥以及内核是否在运行。'
               : '填入 external-controller 地址与密钥即可开始，配置只保存在本地浏览器。'}
+            <a
+              href={LINKS.controllerConfig}
+              target="_blank"
+              rel="noreferrer"
+              className="ml-1 inline-flex items-center gap-0.5 whitespace-nowrap text-primary hover:underline"
+            >
+              配置说明
+              <ExternalLink className="size-3" />
+            </a>
           </p>
           {endpoint && error ? (
             <p className="font-mono text-[11px] break-all text-danger">{describeError(error)}</p>
@@ -42,18 +52,14 @@ export function ConnectPrompt({ error }: ConnectPromptProps) {
           ) : null}
         </div>
         <div className="flex shrink-0 flex-wrap items-center gap-2">
-          <button type="button" onClick={openConnectionDialog} className={buttonVariants()}>
+          <Button onClick={openConnectionDialog}>
             <PlugZap className="size-4" />
             配置连接
-          </button>
-          <a
-            href={LINKS.controllerConfig}
-            target="_blank"
-            rel="noreferrer"
-            className={cn(buttonVariants({ variant: 'outline' }))}
-          >
-            配置说明
-          </a>
+          </Button>
+          <Button variant="outline" onClick={enableDemo}>
+            <Sparkles className="size-4" />
+            查看演示数据
+          </Button>
         </div>
       </div>
     </Card>

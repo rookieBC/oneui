@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { mihomoKeys, useConnectionsQuery, useCoreStatus, useIsOnline } from '@/hooks/use-mihomo'
 import { useMemoryStream, useTrafficStream } from '@/hooks/use-mihomo-streams'
+import { useDemoStore } from '@/stores/demo'
 import { formatBytes, formatNumber, formatSpeed, splitUnit } from '@/lib/format'
 
 import { ModeCard } from './mode-card'
@@ -17,6 +18,7 @@ import { TrafficChart } from './traffic-chart'
 
 export default function DashboardPage() {
   const online = useIsOnline()
+  const demo = useDemoStore((state) => state.active)
   const { loading, error } = useCoreStatus()
   const traffic = useTrafficStream(online)
   const memory = useMemoryStream(online)
@@ -39,7 +41,9 @@ export default function DashboardPage() {
         title="概览"
         description="实时掌握内核状态、流量与运行模式。"
         badge={
-          online ? (
+          demo ? (
+            <Badge variant="warning">演示模式</Badge>
+          ) : online ? (
             <Badge variant="success">运行中</Badge>
           ) : loading ? (
             <Badge variant="warning">连接中</Badge>

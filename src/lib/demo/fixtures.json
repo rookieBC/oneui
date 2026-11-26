@@ -1,0 +1,149 @@
+{
+  "nodes": [
+    { "name": "🇭🇰 香港 01 | IPLC 1x", "type": "Shadowsocks", "delay": 92 },
+    { "name": "🇭🇰 香港 02 | IPLC 1x", "type": "Shadowsocks", "delay": 128 },
+    { "name": "🇭🇰 香港 03 | BGP", "type": "Trojan", "delay": 156 },
+    { "name": "🇭🇰 香港 04 | CN2", "type": "Hysteria2", "delay": 187 },
+    { "name": "🇹🇼 台北 01 | Hinet", "type": "Trojan", "delay": 214 },
+    { "name": "🇯🇵 东京 01 | IEPL 1.5x", "type": "VMess", "delay": 268 },
+    { "name": "🇯🇵 东京 02 | IEPL 1.5x", "type": "VMess", "delay": 312 },
+    { "name": "🇯🇵 大阪 01 | BGP", "type": "Shadowsocks", "delay": 355 },
+    { "name": "🇸🇬 新加坡 01 | IPLC", "type": "Trojan", "delay": 402 },
+    { "name": "🇸🇬 新加坡 02 | BGP", "type": "Shadowsocks", "delay": 466 },
+    { "name": "🇺🇸 洛杉矶 01 | CN2 GIA", "type": "VMess", "delay": 512 },
+    { "name": "🇺🇸 洛杉矶 02 | CN2 GIA", "type": "VMess", "delay": 588 },
+    { "name": "🇺🇸 圣何塞 01 | BGP", "type": "Trojan", "delay": 640 },
+    { "name": "🇰🇷 首尔 01 | KT", "type": "Shadowsocks", "delay": 720 },
+    { "name": "🇬🇧 伦敦 01 | BGP", "type": "Hysteria2", "delay": 0 },
+    { "name": "🇩🇪 法兰克福 01 | BGP", "type": "Hysteria2", "delay": 0 },
+    { "name": "🇦🇺 悉尼 01 | BGP", "type": "Shadowsocks", "delay": 180 },
+    { "name": "🇨🇳 回国专线", "type": "Shadowsocks", "delay": 240 }
+  ],
+  "groups": [
+    {
+      "name": "🚀 节点选择",
+      "type": "Selector",
+      "now": "🇭🇰 香港 01 | IPLC 1x",
+      "all": [
+        "🇭🇰 香港 01 | IPLC 1x",
+        "🇭🇰 香港 02 | IPLC 1x",
+        "🇭🇰 香港 03 | BGP",
+        "🇭🇰 香港 04 | CN2",
+        "🇹🇼 台北 01 | Hinet",
+        "🇯🇵 东京 01 | IEPL 1.5x",
+        "🇯🇵 东京 02 | IEPL 1.5x",
+        "🇯🇵 大阪 01 | BGP",
+        "🇸🇬 新加坡 01 | IPLC",
+        "🇸🇬 新加坡 02 | BGP",
+        "🇺🇸 洛杉矶 01 | CN2 GIA",
+        "🇺🇸 洛杉矶 02 | CN2 GIA",
+        "🇺🇸 圣何塞 01 | BGP",
+        "🇰🇷 首尔 01 | KT",
+        "🇬🇧 伦敦 01 | BGP",
+        "🇩🇪 法兰克福 01 | BGP",
+        "🇦🇺 悉尼 01 | BGP",
+        "🇨🇳 回国专线",
+        "DIRECT"
+      ]
+    },
+    {
+      "name": "♻️ 自动选择",
+      "type": "URLTest",
+      "now": "🇭🇰 香港 01 | IPLC 1x",
+      "all": [
+        "🇭🇰 香港 01 | IPLC 1x",
+        "🇭🇰 香港 02 | IPLC 1x",
+        "🇭🇰 香港 03 | BGP",
+        "🇭🇰 香港 04 | CN2",
+        "🇹🇼 台北 01 | Hinet",
+        "🇯🇵 东京 01 | IEPL 1.5x",
+        "🇯🇵 东京 02 | IEPL 1.5x",
+        "🇯🇵 大阪 01 | BGP",
+        "🇸🇬 新加坡 01 | IPLC",
+        "🇸🇬 新加坡 02 | BGP",
+        "🇺🇸 洛杉矶 01 | CN2 GIA",
+        "🇺🇸 洛杉矶 02 | CN2 GIA",
+        "🇺🇸 圣何塞 01 | BGP",
+        "🇰🇷 首尔 01 | KT",
+        "🇬🇧 伦敦 01 | BGP",
+        "🇩🇪 法兰克福 01 | BGP",
+        "🇦🇺 悉尼 01 | BGP"
+      ]
+    },
+    {
+      "name": "🌍 国外媒体",
+      "type": "Selector",
+      "now": "🇯🇵 东京 01 | IEPL 1.5x",
+      "all": [
+        "🚀 节点选择",
+        "♻️ 自动选择",
+        "🇭🇰 香港 02 | IPLC 1x",
+        "🇸🇬 新加坡 01 | IPLC",
+        "🇺🇸 洛杉矶 01 | CN2 GIA"
+      ]
+    },
+    {
+      "name": "📲 电报消息",
+      "type": "Selector",
+      "now": "🇸🇬 新加坡 02 | BGP",
+      "all": ["🚀 节点选择", "🇭🇰 香港 03 | BGP", "🇸🇬 新加坡 02 | BGP", "🇯🇵 东京 02 | IEPL 1.5x"]
+    },
+    {
+      "name": "🍎 苹果服务",
+      "type": "Selector",
+      "now": "🇭🇰 香港 04 | CN2",
+      "all": ["DIRECT", "🚀 节点选择", "🇭🇰 香港 04 | CN2", "🇹🇼 台北 01 | Hinet"]
+    },
+    {
+      "name": "🎯 全球直连",
+      "type": "Selector",
+      "now": "DIRECT",
+      "all": ["DIRECT", "🇨🇳 回国专线"]
+    },
+    {
+      "name": "🛑 广告拦截",
+      "type": "Selector",
+      "now": "REJECT",
+      "all": ["REJECT", "DIRECT", "🚀 节点选择"]
+    },
+    {
+      "name": "🐟 漏网之鱼",
+      "type": "Selector",
+      "now": "🚀 节点选择",
+      "all": ["🚀 节点选择", "♻️ 自动选择", "DIRECT"]
+    }
+  ],
+  "configs": {
+    "mode": "rule",
+    "mixed-port": 7890,
+    "allow-lan": false,
+    "log-level": "info",
+    "ipv6": false,
+    "external-controller": "0.0.0.0:9090"
+  },
+  "rules": [
+    { "type": "DomainSuffix", "payload": "openai.com", "proxy": "🚀 节点选择", "size": -1 },
+    { "type": "DomainSuffix", "payload": "telegram.org", "proxy": "📲 电报消息", "size": -1 },
+    { "type": "GeoSite", "payload": "netflix", "proxy": "🌍 国外媒体", "size": -1 },
+    { "type": "GeoSite", "payload": "apple", "proxy": "🍎 苹果服务", "size": -1 },
+    { "type": "GeoSite", "payload": "category-ads-all", "proxy": "🛑 广告拦截", "size": -1 },
+    { "type": "GeoIP", "payload": "CN", "proxy": "🎯 全球直连", "size": -1 },
+    { "type": "Match", "payload": "", "proxy": "🐟 漏网之鱼", "size": -1 }
+  ],
+  "proxyProvider": {
+    "name": "机场订阅",
+    "type": "Proxy",
+    "vehicleType": "HTTP",
+    "upload": 1284000000,
+    "download": 8642000000,
+    "total": 100000000000,
+    "expireDays": 23
+  },
+  "ruleProvider": {
+    "name": "geosite",
+    "type": "Rule",
+    "vehicleType": "HTTP",
+    "behavior": "domain",
+    "ruleCount": 218704
+  }
+}

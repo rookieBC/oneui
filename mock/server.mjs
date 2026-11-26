@@ -10,34 +10,15 @@
 import { createHash } from 'node:crypto'
 import { createServer } from 'node:http'
 
+import fixtures from '../src/lib/demo/fixtures.json' with { type: 'json' }
+
 const PORT = Number(process.env.MOCK_PORT ?? 9090)
 const GUID = '258EAFA5-E914-47DA-95CA-C5AB0DC85B11'
 
-const NODES = [
-  ['🇭🇰 香港 01 | IPLC 1x', 'Shadowsocks', 92],
-  ['🇭🇰 香港 02 | IPLC 1x', 'Shadowsocks', 128],
-  ['🇭🇰 香港 03 | BGP', 'Trojan', 156],
-  ['🇭🇰 香港 04 | CN2', 'Hysteria2', 187],
-  ['🇹🇼 台北 01 | Hinet', 'Trojan', 214],
-  ['🇯🇵 东京 01 | IEPL 1.5x', 'VMess', 268],
-  ['🇯🇵 东京 02 | IEPL 1.5x', 'VMess', 312],
-  ['🇯🇵 大阪 01 | BGP', 'Shadowsocks', 355],
-  ['🇸🇬 新加坡 01 | IPLC', 'Trojan', 402],
-  ['🇸🇬 新加坡 02 | BGP', 'Shadowsocks', 466],
-  ['🇺🇸 洛杉矶 01 | CN2 GIA', 'VMess', 512],
-  ['🇺🇸 洛杉矶 02 | CN2 GIA', 'VMess', 588],
-  ['🇺🇸 圣何塞 01 | BGP', 'Trojan', 640],
-  ['🇰🇷 首尔 01 | KT', 'Shadowsocks', 720],
-  ['🇬🇧 伦敦 01 | BGP', 'Hysteria2', 0],
-  ['🇩🇪 法兰克福 01 | BGP', 'Hysteria2', 0],
-  ['🇦🇺 悉尼 01 | BGP', 'Shadowsocks', 180],
-  ['🇨🇳 回国专线', 'Shadowsocks', 240],
-]
-
-const nodeNames = NODES.map(([name]) => name)
+const NODES = fixtures.nodes
 
 const PROXIES = Object.fromEntries(
-  NODES.map(([name, type, delay]) => [
+  NODES.map(({ name, type, delay }) => [
     name,
     {
       name,
@@ -52,62 +33,7 @@ const PROXIES = Object.fromEntries(
 PROXIES.DIRECT = { name: 'DIRECT', type: 'Direct', udp: true, alive: true, history: [] }
 PROXIES.REJECT = { name: 'REJECT', type: 'Reject', udp: false, alive: true, history: [] }
 
-const GROUPS = [
-  {
-    name: '🚀 节点选择',
-    type: 'Selector',
-    now: '🇭🇰 香港 01 | IPLC 1x',
-    all: [...nodeNames, 'DIRECT'],
-  },
-  {
-    name: '♻️ 自动选择',
-    type: 'URLTest',
-    now: '🇭🇰 香港 01 | IPLC 1x',
-    all: nodeNames.filter((name) => !name.includes('回国专线')),
-  },
-  {
-    name: '🌍 国外媒体',
-    type: 'Selector',
-    now: '🇯🇵 东京 01 | IEPL 1.5x',
-    all: [
-      '🚀 节点选择',
-      '♻️ 自动选择',
-      '🇭🇰 香港 02 | IPLC 1x',
-      '🇸🇬 新加坡 01 | IPLC',
-      '🇺🇸 洛杉矶 01 | CN2 GIA',
-    ],
-  },
-  {
-    name: '📲 电报消息',
-    type: 'Selector',
-    now: '🇸🇬 新加坡 02 | BGP',
-    all: ['🚀 节点选择', '🇭🇰 香港 03 | BGP', '🇸🇬 新加坡 02 | BGP', '🇯🇵 东京 02 | IEPL 1.5x'],
-  },
-  {
-    name: '🍎 苹果服务',
-    type: 'Selector',
-    now: '🇭🇰 香港 04 | CN2',
-    all: ['DIRECT', '🚀 节点选择', '🇭🇰 香港 04 | CN2', '🇹🇼 台北 01 | Hinet'],
-  },
-  {
-    name: '🎯 全球直连',
-    type: 'Selector',
-    now: 'DIRECT',
-    all: ['DIRECT', '🇨🇳 回国专线'],
-  },
-  {
-    name: '🛑 广告拦截',
-    type: 'Selector',
-    now: 'REJECT',
-    all: ['REJECT', 'DIRECT', '🚀 节点选择'],
-  },
-  {
-    name: '🐟 漏网之鱼',
-    type: 'Selector',
-    now: '🚀 节点选择',
-    all: ['🚀 节点选择', '♻️ 自动选择', 'DIRECT'],
-  },
-]
+const GROUPS = fixtures.groups
 
 for (const group of GROUPS) {
   const node = PROXIES[group.now]
@@ -122,24 +48,9 @@ for (const group of GROUPS) {
   }
 }
 
-const configs = {
-  mode: 'rule',
-  'mixed-port': 7890,
-  'allow-lan': false,
-  'log-level': 'info',
-  ipv6: false,
-  'external-controller': '0.0.0.0:9090',
-}
+const configs = { ...fixtures.configs }
 
-const RULES = [
-  { type: 'DomainSuffix', payload: 'openai.com', proxy: '🚀 节点选择', size: -1 },
-  { type: 'DomainSuffix', payload: 'telegram.org', proxy: '📲 电报消息', size: -1 },
-  { type: 'GeoSite', payload: 'netflix', proxy: '🌍 国外媒体', size: -1 },
-  { type: 'GeoSite', payload: 'apple', proxy: '🍎 苹果服务', size: -1 },
-  { type: 'GeoSite', payload: 'category-ads-all', proxy: '🛑 广告拦截', size: -1 },
-  { type: 'GeoIP', payload: 'CN', proxy: '🎯 全球直连', size: -1 },
-  { type: 'Match', payload: '', proxy: '🐟 漏网之鱼', size: -1 },
-]
+const RULES = fixtures.rules
 
 const connections = Array.from({ length: 42 }, (_, index) => ({
   id: `mock-${index}`,
@@ -188,17 +99,19 @@ function handleApi(request, response) {
   if (pathname === '/providers/proxies') {
     return sendJson(response, {
       providers: {
-        机场订阅: {
-          name: '机场订阅',
-          type: 'Proxy',
-          vehicleType: 'HTTP',
-          proxies: NODES.map(([name]) => PROXIES[name]),
+        [fixtures.proxyProvider.name]: {
+          name: fixtures.proxyProvider.name,
+          type: fixtures.proxyProvider.type,
+          vehicleType: fixtures.proxyProvider.vehicleType,
+          proxies: NODES.map(({ name }) => PROXIES[name]),
           updatedAt: new Date(Date.now() - 3_600_000).toISOString(),
           subscriptionInfo: {
-            Upload: 1_284_000_000,
-            Download: 8_642_000_000,
-            Total: 100_000_000_000,
-            Expire: Math.floor((Date.now() + 86_400_000 * 23) / 1000),
+            Upload: fixtures.proxyProvider.upload,
+            Download: fixtures.proxyProvider.download,
+            Total: fixtures.proxyProvider.total,
+            Expire: Math.floor(
+              (Date.now() + fixtures.proxyProvider.expireDays * 86_400_000) / 1000,
+            ),
           },
         },
       },
@@ -207,12 +120,8 @@ function handleApi(request, response) {
   if (pathname === '/providers/rules') {
     return sendJson(response, {
       providers: {
-        geosite: {
-          name: 'geosite',
-          type: 'Rule',
-          vehicleType: 'HTTP',
-          behavior: 'domain',
-          ruleCount: 218_704,
+        [fixtures.ruleProvider.name]: {
+          ...fixtures.ruleProvider,
           updatedAt: new Date(Date.now() - 7_200_000).toISOString(),
         },
       },
@@ -257,7 +166,7 @@ function handleApi(request, response) {
     for (const member of group.all) {
       const node = PROXIES[member]
       if (!node || member === 'DIRECT' || member === 'REJECT') continue
-      const base = NODES.find(([nodeName]) => nodeName === member)?.[2] ?? 300
+      const base = NODES.find((candidate) => candidate.name === member)?.delay ?? 300
       const delay = base === 0 ? 0 : Math.max(30, base + jitter())
       result[member] = delay
       node.history = [...(node.history ?? []).slice(-9), { time: new Date().toISOString(), delay }]

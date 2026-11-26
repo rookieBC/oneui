@@ -12,6 +12,7 @@ import { Segmented } from '@/components/ui/segmented'
 import { useCoreStatus } from '@/hooks/use-mihomo'
 import { APP_VERSION, LINKS } from '@/lib/constants'
 import { useSettingsStore } from '@/stores/settings'
+import { useDemoStore } from '@/stores/demo'
 import { useThemeStore, type Theme } from '@/stores/theme'
 
 const THEME_OPTIONS: { value: Theme; label: string; icon: ReactNode }[] = [
@@ -22,6 +23,7 @@ const THEME_OPTIONS: { value: Theme; label: string; icon: ReactNode }[] = [
 
 export default function SettingsPage() {
   const { online, version, loading } = useCoreStatus()
+  const demo = useDemoStore((state) => state.active)
   const theme = useThemeStore((state) => state.theme)
   const setTheme = useThemeStore((state) => state.setTheme)
   const reset = useSettingsStore((state) => state.reset)
@@ -46,7 +48,9 @@ export default function SettingsPage() {
         title="设置"
         description="连接、外观与本地数据。"
         badge={
-          online ? (
+          demo ? (
+            <Badge variant="warning">演示模式</Badge>
+          ) : online ? (
             <Badge variant="success">已连接</Badge>
           ) : loading ? (
             <Badge variant="warning">连接中</Badge>

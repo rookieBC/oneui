@@ -18,6 +18,7 @@ import {
 import { cn } from '@/lib/cn'
 import { describeError } from '@/lib/mihomo/client'
 import type { Proxy } from '@/lib/mihomo/types'
+import { useDemoStore } from '@/stores/demo'
 
 import { ProxyGroupCard } from './proxy-group-card'
 import { isGroupProxy, sortNodes, type SortMode } from './proxy-utils'
@@ -51,6 +52,7 @@ function GroupSkeleton() {
 
 export default function ProxiesPage() {
   const online = useIsOnline()
+  const demo = useDemoStore((state) => state.active)
   const { loading, error: statusError } = useCoreStatus()
   const proxiesQuery = useProxiesQuery()
   const selectProxy = useSelectProxy()
@@ -126,7 +128,13 @@ export default function ProxiesPage() {
       <PageHeader
         title="代理"
         description={headerDescription}
-        badge={online ? <Badge variant="success">已连接</Badge> : null}
+        badge={
+          demo ? (
+            <Badge variant="warning">演示模式</Badge>
+          ) : online ? (
+            <Badge variant="success">已连接</Badge>
+          ) : null
+        }
         actions={
           <Button
             variant="outline"
