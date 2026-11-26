@@ -14,7 +14,15 @@ export default defineConfig({
   },
   server: {
     host: true,
-    port: 5173,
+    // 5188 而非 Vite 默认的 5173：5173 常被其它 Electron / Vite 项目占用，
+    // 撞端口时双方都会静默串页。strictPort 让冲突直接报错。
+    port: 5188,
+    strictPort: true,
+  },
+  preview: {
+    host: true,
+    port: 4188,
+    strictPort: true,
   },
   build: {
     target: 'es2022',

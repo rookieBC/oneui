@@ -44,7 +44,7 @@ OneUI 直接连接 mihomo 的 `external-controller`，不需要额外后端；�
 ```bash
 corepack enable
 pnpm install
-pnpm dev        # http://localhost:5173
+pnpm dev        # http://localhost:5188
 ```
 
 其他脚本：
@@ -64,7 +64,7 @@ pnpm format     # Prettier 格式化
 不需要连接任何内核，任意页面 URL 加上 `?demo` 即可，例如：
 
 ```text
-http://localhost:5173/proxies?demo
+http://localhost:5188/proxies?demo
 ```
 
 此时会启用内置的**内存演示内核**：分组、节点、延迟、流量都是虚构数据，切换节点、
@@ -78,7 +78,7 @@ http://localhost:5173/proxies?demo
 
 ```bash
 pnpm mock   # 终端 1：http://127.0.0.1:9090
-pnpm dev    # 终端 2：http://localhost:5173
+pnpm dev    # 终端 2：http://localhost:5188
 ```
 
 在「配置连接」里填入 `127.0.0.1:9090`、密钥留空即可。mock 覆盖
