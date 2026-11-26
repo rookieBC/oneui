@@ -26,16 +26,16 @@ interface ChartColors {
 function colorsFor(dark: boolean): ChartColors {
   return dark
     ? {
-        down: '#818cf8',
-        up: '#34d399',
-        grid: 'rgba(148, 163, 184, 0.14)',
-        label: 'rgba(148, 163, 184, 0.8)',
+        down: '#9aa8ea',
+        up: '#72c7a2',
+        grid: 'rgba(148, 163, 184, 0.1)',
+        label: 'rgba(155, 158, 166, 0.85)',
       }
     : {
-        down: '#4f46e5',
-        up: '#059669',
-        grid: 'rgba(100, 116, 139, 0.14)',
-        label: 'rgba(71, 85, 105, 0.8)',
+        down: '#5f6fc0',
+        up: '#479a7d',
+        grid: 'rgba(100, 116, 139, 0.12)',
+        label: 'rgba(110, 114, 121, 0.9)',
       }
 }
 
@@ -134,7 +134,7 @@ function drawChart(
     baseline,
     dark ? 'rgba(129, 140, 248, 0.22)' : 'rgba(79, 70, 229, 0.16)',
   )
-  fillArea(ctx, upPoints, baseline, dark ? 'rgba(52, 211, 153, 0.16)' : 'rgba(5, 150, 105, 0.12)')
+  fillArea(ctx, upPoints, baseline, dark ? 'rgba(114, 199, 162, 0.16)' : 'rgba(71, 154, 125, 0.12)')
 
   ctx.lineWidth = 1.75
   ctx.lineJoin = 'round'

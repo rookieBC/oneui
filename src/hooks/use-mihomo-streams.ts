@@ -15,6 +15,18 @@ interface TrafficState {
 
 const EMPTY_TRAFFIC: TrafficState = { sample: { up: 0, down: 0 }, history: [] }
 
+/** Deterministic-looking history so demo mode opens with a full chart. */
+function seedTrafficHistory(): TrafficState {
+  const history: TrafficSample[] = []
+  for (let tick = 1; tick <= TRAFFIC_WINDOW; tick += 1) {
+    history.push({
+      down: 240_000 + Math.round(Math.sin(tick / 3) * 120_000) + Math.round(Math.random() * 40_000),
+      up: 40_000 + Math.round(Math.cos(tick / 4) * 25_000) + Math.round(Math.random() * 8_000),
+    })
+  }
+  return { sample: history[history.length - 1] ?? { up: 0, down: 0 }, history }
+}
+
 export interface TrafficStream {
   sample: TrafficSample
   history: TrafficSample[]
@@ -27,7 +39,9 @@ export interface TrafficStream {
  */
 export function useTrafficStream(enabled: boolean): TrafficStream {
   const client = useMihomoClient()
-  const [states, setStates] = useState<Map<string, TrafficState>>(() => new Map())
+  const [states, setStates] = useState<Map<string, TrafficState>>(() =>
+    client.kind === 'demo' ? new Map([[client.baseUrl, seedTrafficHistory()]]) : new Map(),
+  )
   const [streamStatus, setStreamStatus] = useState<StreamStatus>('closed')
   const simulated = client.kind === 'demo'
 
@@ -57,16 +71,15 @@ export function useTrafficStream(enabled: boolean): TrafficStream {
   useEffect(() => {
     if (!simulated || !enabled) return
     let tick = 0
-    const emit = () => {
+    const nextSample = (): TrafficSample => {
       tick += 1
-      handleMessage({
+      return {
         down:
           240_000 + Math.round(Math.sin(tick / 3) * 120_000) + Math.round(Math.random() * 40_000),
         up: 40_000 + Math.round(Math.cos(tick / 4) * 25_000) + Math.round(Math.random() * 8_000),
-      })
+      }
     }
-    emit()
-    const timer = setInterval(emit, 1000)
+    const timer = setInterval(() => handleMessage(nextSample()), 1000)
     return () => clearInterval(timer)
   }, [simulated, enabled, handleMessage])
 
