@@ -1,12 +1,4 @@
-import {
-  ArrowUpRight,
-  ChevronRight,
-  Gauge,
-  Globe2,
-  MousePointerClick,
-  Rss,
-  Zap,
-} from 'lucide-react'
+import { ArrowUpRight, Gauge, Globe2, MousePointerClick, Rss, Zap } from 'lucide-react'
 import { Link } from 'react-router'
 
 import { BrandMark } from '@/components/brand'
@@ -20,7 +12,6 @@ import {
   formatDelay,
   lastDelay,
   latencyTone,
-  type LatencyTone,
 } from '@/features/proxies/proxy-utils'
 import {
   useConfigsQuery,
@@ -41,29 +32,29 @@ import {
   subscriptionUsage,
 } from './egress'
 
-const BAR_HEIGHTS = ['h-1', 'h-1.5', 'h-2', 'h-2.5', 'h-3'] as const
+/** 延迟刻度：0–500ms 铺满，超出的钉在右端。 */
+const SCALE_MAX = 500
 
-/** 5 格信号条：延迟越好亮的格数越多，超时全灭。 */
-const BAR_LEVEL: Record<LatencyTone, number> = { fast: 5, medium: 3, slow: 2, timeout: 0 }
-
-function SignalBars({ tone, online }: { tone: LatencyTone; online: boolean }) {
-  const level = online ? BAR_LEVEL[tone] : 0
+function LatencyScale({ delay, online }: { delay: number | undefined; online: boolean }) {
+  const active = online && Boolean(delay && delay > 0)
+  const percent = active ? Math.min(100, ((delay as number) / SCALE_MAX) * 100) : 0
 
   return (
-    <span
-      aria-hidden
-      className={cn(
-        'flex items-end gap-0.5',
-        online ? LATENCY_TEXT[tone] : 'text-muted-foreground',
-      )}
-    >
-      {BAR_HEIGHTS.map((height, index) => (
-        <span
-          key={height}
-          className={cn('w-1 rounded-full bg-current', height, index < level ? '' : 'opacity-20')}
-        />
-      ))}
-    </span>
+    <div aria-hidden className="space-y-1.5">
+      <div className="relative h-1.5 rounded-full bg-gradient-to-r from-success/20 via-warning/20 to-danger/20">
+        {active ? (
+          <span
+            className="absolute top-1/2 size-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-background bg-foreground"
+            style={{ left: `${percent}%` }}
+          />
+        ) : null}
+      </div>
+      <div className="relative h-4 text-2xs text-muted-foreground/70 tabular-nums">
+        <span className="absolute left-0">0</span>
+        <span className="absolute left-[40%] -translate-x-1/2">200</span>
+        <span className="absolute right-0">500ms</span>
+      </div>
+    </div>
   )
 }
 
@@ -102,12 +93,15 @@ export function CurrentEgressCard({ online, onSwitch }: CurrentEgressCardProps) 
       />
 
       <CardContent className="relative flex h-full flex-col gap-4 p-6 xl:flex-row xl:gap-6">
-        {/* 宽屏左下用品牌标撑住，信息全部收到右栏 */}
-        <div className="hidden shrink-0 border-border/60 xl:grid xl:w-32 xl:grid-rows-[1fr_auto] xl:gap-4 xl:border-r xl:pr-6">
-          <div className="flex flex-col justify-center gap-3">
-            <BrandMark className="size-12" />
+        {/* 品牌栏：一块大标占住左半边，底部挂当前出口状态 */}
+        <div className="hidden shrink-0 border-border/60 xl:grid xl:w-52 xl:grid-rows-[1fr_auto] xl:gap-6 xl:border-r xl:pr-6">
+          <div className="flex flex-col justify-center gap-5">
+            <div className="relative w-fit">
+              <span aria-hidden className="absolute inset-0 rounded-full bg-primary/25 blur-2xl" />
+              <BrandMark className="relative size-32" />
+            </div>
             <div className="leading-none">
-              <div className="text-lg font-semibold tracking-tight">OneUI</div>
+              <div className="text-xl font-semibold tracking-tight">OneUI</div>
               <div className="mt-2 text-2xs text-muted-foreground">mihomo 控制台</div>
             </div>
           </div>
@@ -122,82 +116,67 @@ export function CurrentEgressCard({ online, onSwitch }: CurrentEgressCardProps) 
           </div>
         </div>
 
-        <div className="flex min-w-0 flex-1 flex-col gap-4">
-          <div className="flex items-center justify-between gap-3 xl:hidden">
-            <span className="text-xs font-medium tracking-wide text-muted-foreground">
-              当前出口
+        <div className="flex min-w-0 flex-1 flex-col justify-between gap-4">
+          <div className="flex items-center justify-between gap-3">
+            <span className="flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground">
+              {group ? <MousePointerClick className="size-3.5 shrink-0" /> : null}
+              <span className="truncate">{group?.name ?? '未选择分组'}</span>
+              <span className="text-muted-foreground/40">·</span>
+              <span className="shrink-0">
+                {group?.type === 'Selector' ? '手动' : (group?.type ?? '—')}
+              </span>
             </span>
-            {online ? (
-              <Badge variant="success">已连接</Badge>
-            ) : (
-              <Badge variant="outline">未连接</Badge>
-            )}
+            <span className="shrink-0 xl:hidden">
+              {online ? (
+                <Badge variant="success">已连接</Badge>
+              ) : (
+                <Badge variant="outline">未连接</Badge>
+              )}
+            </span>
           </div>
 
-          <div className="flex flex-1 items-center">
-            <button
-              type="button"
-              onClick={onSwitch}
-              disabled={!online}
-              className="group -mx-2 flex items-center gap-3 rounded-xl px-2 py-1 text-left transition-colors enabled:hover:bg-muted/50 disabled:cursor-default sm:gap-4"
+          <button
+            type="button"
+            onClick={onSwitch}
+            disabled={!online}
+            className="group -mx-2 flex items-center gap-3 rounded-xl px-2 py-1 text-left transition-colors enabled:hover:bg-muted/50 disabled:cursor-default"
+          >
+            <span
+              aria-hidden
+              className="grid size-12 shrink-0 place-items-center rounded-2xl border border-border/60 bg-gradient-to-br from-primary/15 via-muted/40 to-transparent shadow-sm xl:hidden"
             >
+              {flag ? (
+                <span className="text-2xl leading-none">{flag}</span>
+              ) : (
+                <Globe2 className="size-6 text-muted-foreground" />
+              )}
+            </span>
+
+            <span
+              className={cn(
+                'min-w-0 flex-1 truncate text-xl font-semibold tracking-tight sm:text-2xl xl:text-3xl',
+                online && currentName ? 'text-foreground' : 'text-muted-foreground',
+              )}
+              title={currentName}
+            >
+              {online ? (displayName ?? '—') : '未连接内核'}
+            </span>
+
+            <span className="flex shrink-0 items-baseline gap-1">
               <span
-                aria-hidden
                 className={cn(
-                  'grid size-12 shrink-0 place-items-center rounded-2xl border border-border/60',
-                  'bg-gradient-to-br from-primary/15 via-muted/40 to-transparent shadow-sm',
+                  'font-mono text-3xl leading-none font-semibold tabular-nums xl:text-4xl',
+                  online ? LATENCY_TEXT[tone] : 'text-muted-foreground',
                 )}
+                title={online ? delayTitle(delay) : undefined}
               >
-                {flag ? (
-                  <span className="text-2xl leading-none">{flag}</span>
-                ) : (
-                  <Globe2 className="size-6 text-muted-foreground" />
-                )}
+                {online ? formatDelay(delay) : '—'}
               </span>
+              <span className="text-2xs text-muted-foreground">ms</span>
+            </span>
+          </button>
 
-              <span className="flex min-w-0 flex-1 flex-col gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
-                <span className="min-w-0">
-                  <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                    {group ? <MousePointerClick className="size-3.5 shrink-0" /> : null}
-                    <span className="truncate">{group?.name ?? '未选择分组'}</span>
-                    <span className="text-muted-foreground/40">·</span>
-                    <span className="shrink-0">
-                      {group?.type === 'Selector' ? '手动' : (group?.type ?? '—')}
-                    </span>
-                    {online && group ? (
-                      <ChevronRight className="size-3.5 shrink-0 opacity-0 transition-opacity group-hover:opacity-100" />
-                    ) : null}
-                  </span>
-
-                  <span
-                    className={cn(
-                      'mt-1.5 block truncate text-xl font-semibold tracking-tight sm:text-2xl',
-                      online && currentName ? 'text-foreground' : 'text-muted-foreground',
-                    )}
-                    title={currentName}
-                  >
-                    {online ? (displayName ?? '—') : '未连接内核'}
-                  </span>
-                </span>
-
-                <span className="flex shrink-0 items-center gap-2 sm:flex-col sm:items-end sm:gap-1 sm:pt-1">
-                  <span
-                    className={cn(
-                      'font-mono text-3xl leading-none font-semibold tabular-nums',
-                      online ? LATENCY_TEXT[tone] : 'text-muted-foreground',
-                    )}
-                    title={online ? delayTitle(delay) : undefined}
-                  >
-                    {online ? formatDelay(delay) : '—'}
-                  </span>
-                  <span className="text-2xs text-muted-foreground">
-                    {online && delay && delay > 0 ? 'ms · 最近测速' : ''}
-                  </span>
-                  <SignalBars tone={tone} online={online} />
-                </span>
-              </span>
-            </button>
-          </div>
+          <LatencyScale delay={delay} online={online} />
 
           <div className="flex flex-wrap items-center gap-2">
             <Button size="sm" onClick={onSwitch} disabled={!online}>

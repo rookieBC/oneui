@@ -72,11 +72,12 @@ features/*/            页面与业务组件
   `primaryGroup`（全局模式优先 `GLOBAL`，否则首个 `Selector`）、`providerOfNode`（节点 → 订阅）、
   `subscriptionUsage`（已用 / 总量 / 百分比 / 剩余天数）、`listeningPorts`、`tunEnabled`。
   页面组件不直接遍历 `proxies`，避免同类判断散落。
-- 出口卡片：`xl` 以上拆成左右两栏——左侧 128px 品牌栏（OneUI 简笔标 + 字号标 + 底部「当前出口 / 已连接」），
-  右侧依次是节点块（旗帜 logo、分组、节点名、大号延迟 + 5 格信号条）、操作行、订阅用量、「最快」chips。
-  节点名用 `egress.nodeFlag / stripFlag` 抽出旗帜当 logo，没有旗帜回落地球图标。
-  卡片右上角一层 `primary/10` 柔光；高度富余时节点块 `flex-1` 垂直居中、底部信息贴底，不会散成一片。
-  `xl` 以下回到单列（旗帜在左、延迟横排），避免 1024 宽度下两栏互相挤压。
+- 出口卡片：`xl` 以上是「品牌栏 + 信息栏」——左侧 208px 竖栏放 128px 的 OneUI 简笔标（带一层 `primary/25` 光晕）、
+  字标，底部挂「当前出口 / 已连接」。右侧自上而下六段均匀分布：分组行、节点名 + 大号延迟（`text-3xl`/`text-4xl`）、
+  延迟刻度条（0–500ms，圆点标出当前值，`from-success/via-warning/to-danger` 渐变轨道）、操作行、
+  订阅用量、「最快」chips。六段用 `justify-between` 等距撑开，卡片拉高时均匀留白而不是底部堆一块。
+  节点名用 `egress.nodeFlag / stripFlag` 抽出旗帜当 logo（`xl` 以下显示，宽屏由品牌栏承担），没有旗帜回落地球图标。
+  `xl` 以下回到单列，旗帜在左、延迟右对齐，避免 1024 宽度下两栏互相挤压。
 - 运行卡片：路由（`PATCH /configs { mode }`）与代理方式（普通 / 系统 / TUN）两组 Segmented，端口可点击复制；
   局域网开关走 `PATCH /configs { allow-lan }`，开启后显示实际监听地址（`bind-address:port`），
   若内核没配 `authentication` 则标「无认证」，提示公共网络风险。
