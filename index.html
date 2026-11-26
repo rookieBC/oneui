@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="zh-CN" class="h-full">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="description" content="OneUI —— 快、美、易用的 mihomo (Clash Meta) 控制台。" />
+    <meta name="color-scheme" content="dark light" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0b0c10" />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#fafafa" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>OneUI · mihomo 控制台</title>
+    <script>
+      // Apply the saved theme before first paint to avoid a flash of the wrong scheme.
+      ;(function () {
+        try {
+          var saved = localStorage.getItem('oneui-theme')
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches
+          var dark = saved === 'dark' || (saved !== 'light' && prefersDark)
+          document.documentElement.classList.toggle('dark', dark)
+        } catch (error) {
+          void error
+        }
+      })()
+    </script>
+  </head>
+  <body class="h-full">
+    <div id="root" class="h-full"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

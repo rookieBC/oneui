@@ -1,0 +1,98 @@
+# 技术选型与架构约定
+
+本文记录 OneUI 的技术决策、被否掉的方案以及必须遵守的约定。改动方向前请先更新本文。
+
+## 目标与约束
+
+| 约束   | 具体指标                                                                   |
+| ------ | -------------------------------------------------------------------------- |
+| 高性能 | 1s 级 WebSocket 更新不掉帧；1000+ 行连接列表可流畅滚动；首屏 gzip < 300 KB |
+| 美观   | 视觉完全自定义；深浅色一等公民；中文排版与等宽数字                         |
+| 易用   | 桌面与移动端都可用；无后端，单文件静态部署                                 |
+| 可维护 | 严格 TypeScript；按页面分包；API 层与 UI 层解耦                            |
+
+## 决策
+
+| 层            | 选择                                   | 备选                 | 理由                                                                 |
+| ------------- | -------------------------------------- | -------------------- | -------------------------------------------------------------------- |
+| 框架          | React 19                               | Solid / Vue 3        | 生态与贡献者最多，shadcn 模式成熟；性能瓶颈在列表与流处理，不在 diff |
+| 构建          | Vite 8（Rolldown）                     | Rspack               | 开发体验与产物体积最佳，静态部署零成本                               |
+| 样式          | Tailwind v4                            | UnoCSS / CSS Modules | CSS-first `@theme` 令牌、无配置文件、只产出用到的类                  |
+| 组件          | Radix primitives + 自写样式            | Ant Design / Mantine | 视觉可控、按需引入；代价是基础组件自维护                             |
+| 服务端状态    | TanStack Query v5                      | SWR                  | 请求去重、缓存、窗口聚焦刷新、AbortSignal 支持完整                   |
+| 本地状态      | Zustand + persist                      | Jotai / Context      | 只需要少量全局状态（连接配置、主题、UI 开关）                        |
+| 路由          | React Router v8（data mode）           | TanStack Router      | 页面浅、数量少；v8 稳定且认知成本低                                  |
+| 列表虚拟化    | TanStack Virtual（连接 / 规则 / 日志） | 手写                 | 与 Query 同生态，支持动态行高                                        |
+| 图表          | Canvas 自绘滚动曲线                    | Recharts / ECharts   | 需求只是双线滚动窗口，自绘 < 5 KB 且可控帧率                         |
+| 配置编辑      | CodeMirror 6 + YAML（懒加载）          | Monaco               | Monaco 体积过大；CodeMirror 移动端友好                               |
+| 图标          | lucide-react                           | 自绘 SVG             | 风格统一、按需 tree-shake                                            |
+| i18n          | react-i18next（zh-CN 优先）            | 硬编码文案           | 第一天就抽 key，避免以后返工                                         |
+| 测试          | Vitest + Testing Library + Playwright  | —                    | 先覆盖 `lib/`，再补关键交互的 E2E                                    |
+| Lint / Format | Oxlint + Prettier                      | Biome                | Oxlint 快；Prettier 生态最稳，含 Tailwind 类排序                     |
+| 包管理        | pnpm（corepack 固定版本）              | npm                  | 安装更快、磁盘占用更小，CI 简单                                      |
+
+### 明确不做
+
+- SSR / 自建后端 / BFF：UI 直连 mihomo，保持单文件可部署。
+- Redux、组件库全家桶、ECharts。
+- 在服务端保存密钥：密钥只存在于浏览器。
+
+## 架构约定
+
+### 分层
+
+```text
+lib/mihomo/client.ts   纯 HTTP 客户端 + 类型，不含 React
+        ↓
+hooks/use-mihomo.ts    TanStack Query 封装（query key 集中管理）
+        ↓
+features/*/            页面与业务组件
+```
+
+- 页面**禁止**直接 `fetch`，统一走 hooks。
+- 所有 query key 由 `mihomoKeys` 生成，key 中包含 `baseUrl`，切换控制器天然隔离缓存。
+- API 客户端无状态：endpoint / secret 变化时通过 `useMemo` 重建，不在模块级缓存。
+
+### 连接与安全
+
+- endpoint 为空表示「当前站点」，用于 mihomo 直接托管 UI 的场景；首次加载会自动探测 `/version`。
+- 若静态托管返回了 HTML 而非 JSON，视为「当前站点没有 mihomo API」，不再展示解析错误。
+- 密钥通过 `Authorization: Bearer` 传递；WebSocket 使用 `?token=`。
+- 配置持久化在 `localStorage`（key：`oneui-settings`、`oneui-theme`）。
+
+### 流式数据
+
+- 四个流：`/traffic`、`/memory`、`/logs`、`/connections`，各自独立连接。
+- 重连策略：指数退避 500 ms → 10 s，带 20% 抖动。
+- 页面隐藏（`visibilitychange`）时主动断开，可见时立即重连并重置退避。
+- 流量历史环形窗口 150 s；日志缓冲上限 1000 行（后续实现）。
+- 状态按 `baseUrl` 分桶，切换控制器不会把旧内核的数据画到新图表上。
+
+### 性能预算
+
+- 首屏（`/`）JS gzip 目标 < 200 KB，当前约 150 KB（含 React、路由、Query、Radix）。
+- 每个业务页面独立 chunk，懒加载。
+- UI 组件只引入用到的图标；禁止 `import * as Icons`。
+- 高频列表必须虚拟化，并对行组件做 memo。
+- 图表用 Canvas，不在 React 渲染树里放数据点。
+
+### 样式约定
+
+- 颜色只使用语义令牌（`bg-card`、`text-muted-foreground`、`text-danger`…），禁止散落的十六进制色值。
+- 令牌定义在 `src/index.css` 的 `@theme inline` 与 `:root` / `.dark` 中。
+- 组件变体用 `cva`，类合并统一用 `cn()`。
+
+### 代码风格
+
+- TypeScript strict，禁用 `any`（必要时用 `unknown` + 收窄）。
+- `erasableSyntaxOnly`：不使用 enum、参数属性等需要编译期生成的语法。
+- 提交前执行 `pnpm check`。
+
+## 已知取舍
+
+| 取舍             | 说明                                                                                    |
+| ---------------- | --------------------------------------------------------------------------------------- |
+| React 而非 Solid | 高频更新依赖虚拟化与流节流；换来更成熟的组件与协作生态                                  |
+| 自维护 UI 组件   | 前期成本更高，但避免视觉被组件库绑架                                                    |
+| History 路由     | URL 更干净，但静态托管必须配置 SPA fallback；部署到 `external-ui` 子路径时需设置 `base` |
+| 无后端           | 无法绕过 CORS / 混合内容限制，需要用户正确配置控制器                                    |
