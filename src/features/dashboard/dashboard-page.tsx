@@ -1,6 +1,7 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { ArrowDown, ArrowUp, Cpu, Link2, RefreshCw } from 'lucide-react'
 
+import { ConnectPrompt } from '@/components/connect-prompt'
 import { PageHeader } from '@/components/page-header'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -9,7 +10,6 @@ import { mihomoKeys, useConnectionsQuery, useCoreStatus, useIsOnline } from '@/h
 import { useMemoryStream, useTrafficStream } from '@/hooks/use-mihomo-streams'
 import { formatBytes, formatNumber, formatSpeed, splitUnit } from '@/lib/format'
 
-import { ConnectPrompt } from './connect-prompt'
 import { ModeCard } from './mode-card'
 import { StatCard } from './stat-card'
 import { SystemCard } from './system-card'

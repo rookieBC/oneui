@@ -6,10 +6,15 @@ OneUI 直接连接 mihomo 的 `external-controller`，不需要额外后端；�
 
 ![概览](docs/assets/dashboard-dark.png)
 
+![代理页（深色）](docs/assets/proxies-dark.png)
+
+![代理页（浅色）](docs/assets/proxies-light.png)
+
 ## 特性
 
 - **为高频数据设计**：流量 / 内存使用 WebSocket 实时流，页面不可见时自动断开，重连带指数退避。
 - **视觉完全自控**：Tailwind v4 设计令牌 + Radix primitives，深浅色一致、无组件库皮肤。
+- **代理页**：分组卡片、延迟分档、整组测速、搜索 / 排序 / 网格与列表切换，选中即时生效。
 - **连接即用**：自动探测同源 mihomo API；手动填写地址与密钥后立即生效，配置只保存在本地。
 - **按路由分包**：首屏只加载概览，其余页面按需加载；图表使用 Canvas 自绘，避免引入图表库。
 - **中文优先**：界面文案默认中文，排版针对中文与等宽数字优化。
@@ -51,6 +56,19 @@ pnpm format     # Prettier 格式化
 
 > 如果你本机设置了 `http_proxy` / `https_proxy` 但代理不可用，安装依赖时可能需要临时取消：
 > `env -u http_proxy -u https_proxy pnpm install`。
+
+### 本地预览（不需要真实内核）
+
+仓库自带一个零依赖的 mock 内核，包含真实感的代理组、延迟、订阅与 WebSocket 流量数据：
+
+```bash
+pnpm mock   # 终端 1：http://127.0.0.1:9090
+pnpm dev    # 终端 2：http://localhost:5173
+```
+
+打开 UI 后在「配置连接」里填入 `127.0.0.1:9090`、密钥留空即可。mock 覆盖
+`/version`、`/configs`、`/proxies`、`/providers/*`、`/rules`、`/connections` 以及
+`/traffic`、`/memory`、`/logs` 三个 WebSocket 流。
 
 ## 连接到内核
 
@@ -99,13 +117,15 @@ src/
 ├── components/
 │   ├── layout/           # 侧边栏、顶栏、移动端抽屉
 │   └── ui/               # 自维护的基础组件（button/card/dialog/...）
-├── features/             # 按页面组织的业务代码
+├── features/             # 按页面组织的业务代码（dashboard / proxies / ...）
 ├── hooks/                # 数据查询、WebSocket 流、主题等 React 封装
 ├── lib/
 │   ├── mihomo/           # REST 客户端、流式连接、类型定义
 │   ├── cn.ts             # class 合并
 │   └── format.ts         # 字节 / 速率 / 时长格式化
 └── stores/               # Zustand：连接配置、主题、UI 状态
+
+mock/server.mjs           # 零依赖的模拟内核，用于本地预览与截图
 ```
 
 数据请求的分层约定：
@@ -119,12 +139,13 @@ src/
 - [x] 项目骨架、设计令牌、深浅色、响应式外壳
 - [x] mihomo API 客户端与连接配置持久化
 - [x] 概览：实时流量、内存、连接数、运行模式切换
-- [ ] 代理：分组 / 节点网格、延迟测试、快速切换
+- [x] 代理：分组 / 节点网格、延迟测试、快速切换
 - [ ] 连接：虚拟滚动列表、筛选、批量关闭
 - [ ] 订阅与规则：Provider 更新与健康检查
 - [ ] 日志：实时流、级别过滤、暂停与导出
 - [ ] 配置：YAML 编辑（CodeMirror 懒加载）、重载与重启
 - [ ] 国际化（zh-CN / en）与键盘快捷键
+- [ ] 视觉走查：每个页面同时产出深色 / 浅色高保真截图（基于 mock 数据）
 - [ ] Vitest 单测 + Playwright E2E
 
 ## 致谢

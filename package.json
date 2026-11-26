@@ -6,6 +6,7 @@
   "description": "A fast, beautiful web UI for the mihomo (Clash Meta) core.",
   "scripts": {
     "dev": "vite",
+    "mock": "node mock/server.mjs",
     "build": "tsc -b && vite build",
     "preview": "vite preview",
     "typecheck": "tsc -b",

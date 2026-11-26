@@ -1,8 +1,9 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useMemo } from 'react'
 
+import { DEFAULT_TEST_URL } from '@/lib/constants'
 import { MihomoClient, type MihomoClientOptions } from '@/lib/mihomo/client'
-import type { ConfigSummary, ProxyMode } from '@/lib/mihomo/types'
+import type { ConfigSummary, Proxy, ProxyMode } from '@/lib/mihomo/types'
 import { useSettingsStore } from '@/stores/settings'
 
 export const mihomoKeys = {
@@ -162,8 +163,62 @@ export function useSelectProxy() {
   return useMutation({
     mutationFn: ({ group, name }: { group: string; name: string }) =>
       client.selectProxy(group, name),
+    onMutate: async ({ group, name }) => {
+      const key = mihomoKeys.proxies(client.baseUrl)
+      await queryClient.cancelQueries({ queryKey: key })
+      const previous = queryClient.getQueryData<Record<string, Proxy>>(key)
+      queryClient.setQueryData<Record<string, Proxy>>(key, (old) => {
+        const target = old?.[group]
+        if (!old || !target) return old
+        return { ...old, [group]: { ...target, now: name } }
+      })
+      return { previous, key }
+    },
+    onError: (_error, _variables, context) => {
+      if (context?.previous) queryClient.setQueryData(context.key, context.previous)
+    },
     onSettled: () => {
       void queryClient.invalidateQueries({ queryKey: mihomoKeys.proxies(client.baseUrl) })
+    },
+  })
+}
+
+export function useGroupDelay() {
+  const client = useMihomoClient()
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: ({
+      group,
+      url = DEFAULT_TEST_URL,
+      timeout = 5000,
+    }: {
+      group: string
+      url?: string
+      timeout?: number
+    }) => client.groupDelay(group, { url, timeout }),
+    onSuccess: (delays, { group }) => {
+      const key = mihomoKeys.proxies(client.baseUrl)
+      const time = new Date().toISOString()
+      queryClient.setQueryData<Record<string, Proxy>>(key, (old) => {
+        if (!old) return old
+        const next = { ...old }
+        for (const [name, delay] of Object.entries(delays)) {
+          const node = next[name]
+          if (!node) continue
+          next[name] = {
+            ...node,
+            alive: delay > 0,
+            history: [...(node.history ?? []).slice(-9), { time, delay }],
+          }
+        }
+        const target = next[group]
+        if (target?.now) {
+          const current = next[target.now]
+          if (current) next[group] = { ...target, history: current.history }
+        }
+        return next
+      })
     },
   })
 }
