@@ -171,6 +171,8 @@ export interface ConfigSummary {
   'tcp-concurrent'?: boolean
   'find-process-mode'?: string
   'global-client-fingerprint'?: string
+  /** `user:pass` pairs required for LAN clients; empty means open. */
+  authentication?: string[]
 }
 
 export interface ReloadConfigOptions {

@@ -3,13 +3,21 @@ import { useState } from 'react'
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Segmented } from '@/components/ui/segmented'
-import { useConfigsQuery, useCoreStatus, useSetMode, useSetTun } from '@/hooks/use-mihomo'
+import { Switch } from '@/components/ui/switch'
+import {
+  useConfigsQuery,
+  useCoreStatus,
+  useSetAllowLan,
+  useSetMode,
+  useSetTun,
+} from '@/hooks/use-mihomo'
+import { cn } from '@/lib/cn'
 import { describeError } from '@/lib/mihomo/client'
 import type { ProxyMode } from '@/lib/mihomo/types'
 import { useDemoStore } from '@/stores/demo'
 import { useRuntimeStore } from '@/stores/runtime'
 
-import { listeningPorts, tunEnabled } from './egress'
+import { lanAccess, listeningPorts, tunEnabled } from './egress'
 
 const ROUTING_OPTIONS: { value: ProxyMode; label: string }[] = [
   { value: 'rule', label: '规则' },
@@ -59,6 +67,7 @@ export function RuntimeCard({ online }: { online: boolean }) {
   const configsQuery = useConfigsQuery()
   const setMode = useSetMode()
   const setTun = useSetTun()
+  const setLan = useSetAllowLan()
   const { version } = useCoreStatus()
   const demo = useDemoStore((state) => state.active)
   const systemProxy = useRuntimeStore((state) => state.systemProxy)
@@ -69,6 +78,7 @@ export function RuntimeCard({ online }: { online: boolean }) {
   const tun = tunEnabled(configs)
   const proxyMode: ProxyModeKind = tun ? 'tun' : systemProxy ? 'system' : 'normal'
   const ports = listeningPorts(configs)
+  const lan = lanAccess(configs)
   const tunAvailable = Boolean(configs?.tun)
   const systemAvailable = demo
 
@@ -143,14 +153,51 @@ export function RuntimeCard({ online }: { online: boolean }) {
             </div>
           ) : null}
 
+          <label
+            htmlFor="allow-lan"
+            title={
+              lan.enabled && !lan.authenticated
+                ? '局域网内设备无需认证即可使用此代理，公共网络下请谨慎开启。'
+                : undefined
+            }
+            className={cn(
+              'flex cursor-pointer items-center justify-between gap-3 rounded-lg border px-3 py-2 transition-colors',
+              lan.enabled
+                ? 'border-primary/40 bg-primary/5'
+                : 'border-border/60 bg-muted/20 hover:bg-muted/40',
+              (!online || setLan.isPending) && 'cursor-not-allowed opacity-60',
+            )}
+          >
+            <span className="flex min-w-0 flex-col gap-0.5">
+              <span className="flex items-center gap-1.5 text-xs font-medium">
+                <Network className="size-3.5" />
+                局域网访问
+                {lan.enabled && !lan.authenticated ? (
+                  <span className="rounded bg-warning/15 px-1 py-px text-2xs font-normal text-warning">
+                    无认证
+                  </span>
+                ) : null}
+              </span>
+              <span className="truncate text-2xs text-muted-foreground">
+                {!online
+                  ? '内核未连接'
+                  : lan.enabled
+                    ? `监听 ${lan.address ?? '代理端口'} · ${lan.authenticated ? '需用户名密码' : '同网段设备可接入'}`
+                    : '仅本机可连接代理端口'}
+              </span>
+            </span>
+            <Switch
+              id="allow-lan"
+              checked={lan.enabled}
+              disabled={!online || setLan.isPending}
+              onCheckedChange={(checked) => setLan.mutate(checked)}
+            />
+          </label>
+
           <div className="flex flex-wrap items-center gap-1.5 text-2xs text-muted-foreground">
             <span className="inline-flex items-center gap-1 rounded-md bg-muted px-1.5 py-0.5">
               <Cpu className="size-3" />
               {online && version ? `mihomo ${version}` : 'mihomo —'}
-            </span>
-            <span className="inline-flex items-center gap-1 rounded-md bg-muted px-1.5 py-0.5">
-              <Network className="size-3" />
-              局域网 {configs?.['allow-lan'] ? '允许' : '关闭'}
             </span>
             <span className="inline-flex items-center gap-1 rounded-md bg-muted px-1.5 py-0.5">
               <Globe2 className="size-3" />
@@ -164,8 +211,10 @@ export function RuntimeCard({ online }: { online: boolean }) {
             ) : null}
           </div>
 
-          {setMode.isError || setTun.isError ? (
-            <p className="text-2xs text-danger">{describeError(setMode.error ?? setTun.error)}</p>
+          {setMode.isError || setTun.isError || setLan.isError ? (
+            <p className="text-2xs text-danger">
+              {describeError(setMode.error ?? setTun.error ?? setLan.error)}
+            </p>
           ) : null}
         </div>
       </CardContent>

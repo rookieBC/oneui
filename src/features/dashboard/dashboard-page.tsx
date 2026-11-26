@@ -67,32 +67,36 @@ export default function DashboardPage() {
         }
       />
 
-      {!online ? <ConnectPrompt error={loading ? undefined : error} /> : null}
+      {online ? (
+        <>
+          <div className="grid items-stretch gap-4 lg:grid-cols-[minmax(0,1.6fr)_minmax(320px,1fr)]">
+            <CurrentEgressCard online={online} onSwitch={() => setSwitchOpen(true)} />
+            <RuntimeCard online={online} />
+          </div>
 
-      <div className="grid items-stretch gap-4 lg:grid-cols-[minmax(0,1.6fr)_minmax(320px,1fr)]">
-        <CurrentEgressCard online={online} onSwitch={() => setSwitchOpen(true)} />
-        <RuntimeCard online={online} />
-      </div>
+          <MetricStrip
+            online={online}
+            down={traffic.sample.down}
+            up={traffic.sample.up}
+            memoryInUse={memory.sample.inuse}
+            memoryLimit={memory.sample.oslimit}
+            connections={connectionCount}
+            downSeries={traffic.history.map((sample) => sample.down)}
+            upSeries={traffic.history.map((sample) => sample.up)}
+            onOpenDetails={() => setDetailsOpen(true)}
+          />
 
-      <MetricStrip
-        online={online}
-        down={traffic.sample.down}
-        up={traffic.sample.up}
-        memoryInUse={memory.sample.inuse}
-        memoryLimit={memory.sample.oslimit}
-        connections={connectionCount}
-        downSeries={traffic.history.map((sample) => sample.down)}
-        upSeries={traffic.history.map((sample) => sample.up)}
-        onOpenDetails={() => setDetailsOpen(true)}
-      />
-
-      <QuickSwitchDialog open={switchOpen} onOpenChange={setSwitchOpen} />
-      <RunDetailsSheet
-        open={detailsOpen}
-        onOpenChange={setDetailsOpen}
-        traffic={traffic}
-        memory={memory}
-      />
+          <QuickSwitchDialog open={switchOpen} onOpenChange={setSwitchOpen} />
+          <RunDetailsSheet
+            open={detailsOpen}
+            onOpenChange={setDetailsOpen}
+            traffic={traffic}
+            memory={memory}
+          />
+        </>
+      ) : (
+        <ConnectPrompt error={loading ? undefined : error} />
+      )}
     </div>
   )
 }

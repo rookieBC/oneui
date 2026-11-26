@@ -163,6 +163,29 @@ export function useSetMode() {
   })
 }
 
+export function useSetAllowLan() {
+  const client = useMihomoClient()
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: (allow: boolean) => client.patchConfigs({ 'allow-lan': allow }),
+    onMutate: (allow) => {
+      const key = mihomoKeys.configs(client.baseUrl)
+      const previous = queryClient.getQueryData<ConfigSummary>(key)
+      queryClient.setQueryData<ConfigSummary>(key, (old) =>
+        old ? { ...old, 'allow-lan': allow } : old,
+      )
+      return { previous, key }
+    },
+    onError: (_error, _allow, context) => {
+      if (context?.previous) queryClient.setQueryData(context.key, context.previous)
+    },
+    onSettled: () => {
+      void queryClient.invalidateQueries({ queryKey: mihomoKeys.configs(client.baseUrl) })
+    },
+  })
+}
+
 export function useSetTun() {
   const client = useMihomoClient()
   const queryClient = useQueryClient()

@@ -1,4 +1,4 @@
-import { ArrowUpRight, ChevronRight, Gauge, MousePointerClick, Zap } from 'lucide-react'
+import { ArrowUpRight, ChevronRight, Gauge, MousePointerClick, Rss, Zap } from 'lucide-react'
 import { Link } from 'react-router'
 
 import { Badge } from '@/components/ui/badge'
@@ -27,17 +27,6 @@ import { fastestNodes, primaryGroup, providerOfNode, subscriptionUsage } from '.
 interface CurrentEgressCardProps {
   online: boolean
   onSwitch: () => void
-}
-
-function UsageBar({ percent }: { percent: number }) {
-  return (
-    <span className="inline-flex h-1.5 w-24 overflow-hidden rounded-full bg-muted align-middle">
-      <span
-        className={cn('h-full rounded-full', percent > 85 ? 'bg-danger' : 'bg-primary')}
-        style={{ width: `${Math.max(2, Math.min(100, percent))}%` }}
-      />
-    </span>
-  )
 }
 
 export function CurrentEgressCard({ online, onSwitch }: CurrentEgressCardProps) {
@@ -100,30 +89,6 @@ export function CurrentEgressCard({ online, onSwitch }: CurrentEgressCardProps) 
             >
               {online ? (currentName ?? '—') : '未连接内核'}
             </p>
-
-            <div className="mt-2 flex min-h-5 flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
-              {online && !provider ? (
-                <span className="text-muted-foreground/70">内置节点</span>
-              ) : null}
-              {provider ? (
-                <span className="rounded-md bg-muted px-1.5 py-0.5 text-2xs font-medium text-muted-foreground">
-                  {provider.name}
-                </span>
-              ) : null}
-              {usage?.totalBytes ? (
-                <>
-                  <span className="font-mono tabular-nums">
-                    {formatBytes(usage.usedBytes)} / {formatBytes(usage.totalBytes)}
-                  </span>
-                  {usage.percent !== undefined ? <UsageBar percent={usage.percent} /> : null}
-                </>
-              ) : null}
-              {usage?.daysLeft !== undefined ? (
-                <span className={cn(usage.daysLeft <= 3 && 'text-warning')}>
-                  剩 {usage.daysLeft} 天
-                </span>
-              ) : null}
-            </div>
           </div>
 
           <div className="flex shrink-0 flex-col items-end gap-1 pt-1">
@@ -170,6 +135,44 @@ export function CurrentEgressCard({ online, onSwitch }: CurrentEgressCardProps) 
             <ArrowUpRight className="size-4" />
           </Link>
         </div>
+
+        {provider && online ? (
+          <div className="mt-4 rounded-lg border border-border/60 bg-muted/20 px-3 py-2.5">
+            <div className="flex items-center justify-between gap-3 text-2xs">
+              <span className="flex min-w-0 items-center gap-1.5">
+                <Rss className="size-3.5 shrink-0 text-muted-foreground" />
+                <span className="truncate font-medium text-foreground/85">{provider.name}</span>
+              </span>
+              {usage?.daysLeft !== undefined ? (
+                <span
+                  className={cn(
+                    'shrink-0 tabular-nums',
+                    usage.daysLeft <= 3 ? 'text-warning' : 'text-muted-foreground',
+                  )}
+                >
+                  剩 {usage.daysLeft} 天
+                </span>
+              ) : null}
+            </div>
+            <div className="mt-1.5 flex items-center gap-3">
+              {usage?.percent !== undefined ? (
+                <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-muted">
+                  <span
+                    className={cn(
+                      'block h-full rounded-full',
+                      usage.percent > 85 ? 'bg-danger' : 'bg-primary',
+                    )}
+                    style={{ width: `${Math.max(2, Math.min(100, usage.percent))}%` }}
+                  />
+                </span>
+              ) : null}
+              <span className="shrink-0 font-mono text-2xs text-muted-foreground tabular-nums">
+                {formatBytes(usage?.usedBytes ?? 0)}
+                {usage?.totalBytes ? ` / ${formatBytes(usage.totalBytes)}` : ''}
+              </span>
+            </div>
+          </div>
+        ) : null}
 
         {alternatives.length > 0 ? (
           <div className="mt-auto flex flex-wrap items-center gap-2 border-t border-border/60 pt-4">

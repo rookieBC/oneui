@@ -119,6 +119,8 @@
     "socks-port": 7892,
     "mixed-port": 7890,
     "allow-lan": false,
+    "bind-address": "*",
+    "authentication": [],
     "log-level": "info",
     "ipv6": false,
     "unified-delay": true,

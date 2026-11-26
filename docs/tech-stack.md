@@ -73,7 +73,9 @@ features/*/            页面与业务组件
   `subscriptionUsage`（已用 / 总量 / 百分比 / 剩余天数）、`listeningPorts`、`tunEnabled`。
   页面组件不直接遍历 `proxies`，避免同类判断散落。
 - 出口卡片：节点名 + 延迟 + 所属订阅，点击任意处打开「切换节点」弹窗；「最快」chips 直接切换。
-- 运行卡片：路由（`PATCH /configs { mode }`）与代理方式（普通 / 系统 / TUN）两组 Segmented，端口可点击复制。
+- 运行卡片：路由（`PATCH /configs { mode }`）与代理方式（普通 / 系统 / TUN）两组 Segmented，端口可点击复制；
+  局域网开关走 `PATCH /configs { allow-lan }`，开启后显示实际监听地址（`bind-address:port`），
+  若内核没配 `authentication` 则标「无认证」，提示公共网络风险。
 - 系统代理是 OS 能力，Web UI 无法真正打开：`stores/runtime.ts` 只记录「意图」，
   真实模式禁用它并提示需桌面客户端接管；TUN 则走 `PATCH /configs { tun: { enable } }`，状态来自内核。
 - 流量 / 内存 / 连接数收敛成 4 个 65px 高的指标块（`metric-strip.tsx`），点击打开右侧「运行详情」

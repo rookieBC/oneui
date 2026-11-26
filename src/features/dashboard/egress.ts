@@ -89,6 +89,26 @@ export function subscriptionUsage(
   }
 }
 
+export interface LanAccess {
+  enabled: boolean
+  /** What other devices would dial, e.g. `0.0.0.0:7890`. */
+  address?: string
+  /** LAN clients must supply `user:pass`; false means the port is open to the subnet. */
+  authenticated: boolean
+}
+
+export function lanAccess(configs: ConfigSummary | undefined): LanAccess {
+  const enabled = Boolean(configs?.['allow-lan'])
+  const port = configs?.['mixed-port'] ?? configs?.port
+  const bind = configs?.['bind-address']
+  const host = bind && bind !== '*' ? bind : '0.0.0.0'
+  return {
+    enabled,
+    address: port ? `${host}:${port}` : undefined,
+    authenticated: Boolean(configs?.authentication?.length),
+  }
+}
+
 export function tunEnabled(configs: ConfigSummary | undefined): boolean {
   return Boolean(configs?.tun?.enable)
 }
