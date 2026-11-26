@@ -9,17 +9,16 @@ import { Topbar } from '@/components/layout/topbar'
 
 function RouteFallback() {
   return (
-    <div className="animate-pulse space-y-6">
-      <div className="space-y-2">
-        <div className="h-6 w-40 rounded-md bg-muted" />
-        <div className="h-4 w-64 rounded-md bg-muted" />
+    <div className="flex flex-1 animate-pulse flex-col gap-4">
+      <div className="grid flex-1 gap-4 lg:grid-cols-[minmax(0,1.6fr)_minmax(320px,1fr)]">
+        <div className="h-full min-h-[371px] rounded-xl border border-border/60 bg-card" />
+        <div className="h-full min-h-[371px] rounded-xl border border-border/60 bg-card" />
       </div>
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         {Array.from({ length: 4 }).map((_, index) => (
-          <div key={index} className="h-24 rounded-xl border border-border/60 bg-card" />
+          <div key={index} className="h-[65px] rounded-xl border border-border/60 bg-card" />
         ))}
       </div>
-      <div className="h-64 rounded-xl border border-border/60 bg-card" />
     </div>
   )
 }
@@ -32,7 +31,7 @@ export function AppShell() {
       <div className="flex min-h-svh flex-col lg:pl-[264px]">
         <DemoBanner />
         <Topbar />
-        <main className="mx-auto w-full max-w-[1440px] flex-1 px-4 py-7 sm:px-6 lg:px-10 lg:py-10">
+        <main className="mx-auto flex w-full max-w-[1440px] flex-1 flex-col px-4 py-7 sm:px-6 lg:px-10 lg:py-10">
           <Suspense fallback={<RouteFallback />}>
             <Outlet />
           </Suspense>

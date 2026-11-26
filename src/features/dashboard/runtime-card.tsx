@@ -104,7 +104,7 @@ export function RuntimeCard({ online }: { online: boolean }) {
         <CardDescription>改完立即生效，不需要重载配置。</CardDescription>
       </CardHeader>
       <CardContent className="flex flex-1 flex-col gap-4">
-        <div className="flex items-center gap-3">
+        <div className="flex flex-1 items-center gap-3">
           <span className="w-14 shrink-0 text-xs text-muted-foreground">路由</span>
           <Segmented
             ariaLabel="路由模式"
@@ -116,7 +116,7 @@ export function RuntimeCard({ online }: { online: boolean }) {
           />
         </div>
 
-        <div className="flex flex-col gap-1.5">
+        <div className="flex flex-1 flex-col justify-center gap-1.5">
           <div className="flex items-center gap-3">
             <span className="w-14 shrink-0 text-xs text-muted-foreground">代理</span>
             <Segmented

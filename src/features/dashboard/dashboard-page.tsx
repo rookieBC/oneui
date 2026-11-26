@@ -23,13 +23,13 @@ export default function DashboardPage() {
   const connectionCount = connections.data?.connections.length
 
   return (
-    <div className="space-y-4">
+    <div className="flex flex-1 flex-col gap-4">
       {/* The sidebar already marks the active page; keep the outline for screen readers only. */}
       <h1 className="sr-only">概览</h1>
 
       {online ? (
         <>
-          <div className="grid items-stretch gap-4 lg:grid-cols-[minmax(0,1.6fr)_minmax(320px,1fr)]">
+          <div className="grid gap-4 lg:flex-1 lg:grid-cols-[minmax(0,1.6fr)_minmax(320px,1fr)]">
             <CurrentEgressCard online={online} onSwitch={() => setSwitchOpen(true)} />
             <RuntimeCard online={online} />
           </div>

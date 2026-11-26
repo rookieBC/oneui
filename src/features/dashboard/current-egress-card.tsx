@@ -61,53 +61,55 @@ export function CurrentEgressCard({ online, onSwitch }: CurrentEgressCardProps) 
           )}
         </div>
 
-        <button
-          type="button"
-          onClick={onSwitch}
-          disabled={!online}
-          className="group -mx-2 mt-4 flex items-start justify-between gap-4 rounded-xl px-2 py-1 text-left transition-colors enabled:hover:bg-muted/50 disabled:cursor-default"
-        >
-          <div className="min-w-0 flex-1">
-            <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
-              {group ? <MousePointerClick className="size-3.5 shrink-0" /> : null}
-              <span className="truncate">{group?.name ?? '未选择分组'}</span>
-              <span className="text-muted-foreground/40">·</span>
-              <span className="shrink-0">
-                {group?.type === 'Selector' ? '手动' : (group?.type ?? '—')}
+        <div className="flex flex-1 items-center">
+          <button
+            type="button"
+            onClick={onSwitch}
+            disabled={!online}
+            className="group -mx-2 flex w-full items-center justify-between gap-4 rounded-xl px-2 py-1 text-left transition-colors enabled:hover:bg-muted/50 disabled:cursor-default"
+          >
+            <div className="min-w-0 flex-1">
+              <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                {group ? <MousePointerClick className="size-3.5 shrink-0" /> : null}
+                <span className="truncate">{group?.name ?? '未选择分组'}</span>
+                <span className="text-muted-foreground/40">·</span>
+                <span className="shrink-0">
+                  {group?.type === 'Selector' ? '手动' : (group?.type ?? '—')}
+                </span>
+                {online && group ? (
+                  <ChevronRight className="size-3.5 shrink-0 opacity-0 transition-opacity group-hover:opacity-100" />
+                ) : null}
+              </p>
+
+              <p
+                className={cn(
+                  'mt-2 truncate text-xl font-semibold tracking-tight sm:text-2xl',
+                  online && currentName ? 'text-foreground' : 'text-muted-foreground',
+                )}
+                title={currentName}
+              >
+                {online ? (currentName ?? '—') : '未连接内核'}
+              </p>
+            </div>
+
+            <div className="flex shrink-0 flex-col items-end gap-1 pt-1">
+              <span
+                className={cn(
+                  'font-mono text-3xl leading-none font-semibold tabular-nums',
+                  online ? LATENCY_TEXT[tone] : 'text-muted-foreground',
+                )}
+                title={online ? delayTitle(delay) : undefined}
+              >
+                {online ? formatDelay(delay) : '—'}
               </span>
-              {online && group ? (
-                <ChevronRight className="size-3.5 shrink-0 opacity-0 transition-opacity group-hover:opacity-100" />
+              {online ? (
+                <span className="text-2xs text-muted-foreground">
+                  {delay && delay > 0 ? 'ms · 最近测速' : ''}
+                </span>
               ) : null}
-            </p>
-
-            <p
-              className={cn(
-                'mt-2 truncate text-xl font-semibold tracking-tight sm:text-2xl',
-                online && currentName ? 'text-foreground' : 'text-muted-foreground',
-              )}
-              title={currentName}
-            >
-              {online ? (currentName ?? '—') : '未连接内核'}
-            </p>
-          </div>
-
-          <div className="flex shrink-0 flex-col items-end gap-1 pt-1">
-            <span
-              className={cn(
-                'font-mono text-3xl leading-none font-semibold tabular-nums',
-                online ? LATENCY_TEXT[tone] : 'text-muted-foreground',
-              )}
-              title={online ? delayTitle(delay) : undefined}
-            >
-              {online ? formatDelay(delay) : '—'}
-            </span>
-            {online ? (
-              <span className="text-2xs text-muted-foreground">
-                {delay && delay > 0 ? 'ms · 最近测速' : ''}
-              </span>
-            ) : null}
-          </div>
-        </button>
+            </div>
+          </button>
+        </div>
 
         <div className="mt-4 flex flex-wrap items-center gap-2">
           <Button size="sm" onClick={onSwitch} disabled={!online}>
