@@ -1,18 +1,7 @@
-import { useQueryClient } from '@tanstack/react-query'
-import { RefreshCw } from 'lucide-react'
 import { useState } from 'react'
 
 import { ConnectPrompt } from '@/components/connect-prompt'
-import { PageHeader } from '@/components/page-header'
-import { Badge } from '@/components/ui/badge'
-import { Button } from '@/components/ui/button'
-import {
-  mihomoKeys,
-  useConfigsQuery,
-  useConnectionsQuery,
-  useCoreStatus,
-  useIsOnline,
-} from '@/hooks/use-mihomo'
+import { useConnectionsQuery, useCoreStatus, useIsOnline } from '@/hooks/use-mihomo'
 import { useMemoryStream, useTrafficStream } from '@/hooks/use-mihomo-streams'
 
 import { CurrentEgressCard } from './current-egress-card'
@@ -24,48 +13,19 @@ import { RuntimeCard } from './runtime-card'
 export default function DashboardPage() {
   const online = useIsOnline()
   const { loading, error } = useCoreStatus()
-  const configs = useConfigsQuery()
   const traffic = useTrafficStream(online)
   const memory = useMemoryStream(online)
   const connections = useConnectionsQuery()
-  const queryClient = useQueryClient()
 
   const [switchOpen, setSwitchOpen] = useState(false)
   const [detailsOpen, setDetailsOpen] = useState(false)
 
   const connectionCount = connections.data?.connections.length
-  const mode = configs.data?.mode
-  const modeLabel = mode === 'global' ? '全局' : mode === 'direct' ? '直连' : '规则'
-
-  const refreshAll = () => {
-    void queryClient.invalidateQueries({ queryKey: mihomoKeys.all })
-  }
 
   return (
-    <div className="space-y-5">
-      <PageHeader
-        title="概览"
-        description={
-          online
-            ? `当前出口与运行状态，路由按${modeLabel}模式分流。`
-            : '连接内核后显示当前出口与运行状态。'
-        }
-        badge={
-          online ? (
-            <Badge variant="success">运行中</Badge>
-          ) : loading ? (
-            <Badge variant="warning">连接中</Badge>
-          ) : (
-            <Badge variant="outline">未连接</Badge>
-          )
-        }
-        actions={
-          <Button variant="outline" size="sm" onClick={refreshAll}>
-            <RefreshCw className="size-4" />
-            刷新
-          </Button>
-        }
-      />
+    <div className="space-y-4">
+      {/* The sidebar already marks the active page; keep the outline for screen readers only. */}
+      <h1 className="sr-only">概览</h1>
 
       {online ? (
         <>
