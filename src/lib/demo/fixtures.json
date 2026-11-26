@@ -115,11 +115,22 @@
   ],
   "configs": {
     "mode": "rule",
+    "port": 7891,
+    "socks-port": 7892,
     "mixed-port": 7890,
     "allow-lan": false,
     "log-level": "info",
     "ipv6": false,
-    "external-controller": "0.0.0.0:9090"
+    "unified-delay": true,
+    "tcp-concurrent": true,
+    "external-controller": "0.0.0.0:9090",
+    "tun": {
+      "enable": false,
+      "stack": "gvisor",
+      "device": "utun",
+      "auto-route": true,
+      "auto-detect-interface": true
+    }
   },
   "rules": [
     { "type": "DomainSuffix", "payload": "openai.com", "proxy": "🚀 节点选择", "size": -1 },

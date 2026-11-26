@@ -147,7 +147,16 @@ export async function demoFetch(input: RequestInfo | URL, init?: RequestInit): P
 
   if (pathname === '/configs' && method === 'GET') return json(current.configs)
   if (pathname === '/configs' && method === 'PATCH') {
-    Object.assign(current.configs, readBody(init))
+    const patch = readBody(init) as Record<string, unknown>
+    const { tun, ...rest } = patch
+    Object.assign(current.configs, rest)
+    if (tun && typeof tun === 'object') {
+      const config = current.configs as Record<string, unknown>
+      config.tun = {
+        ...(config.tun as Record<string, unknown>),
+        ...(tun as Record<string, unknown>),
+      }
+    }
     return noContent()
   }
   if (pathname === '/configs') return noContent()

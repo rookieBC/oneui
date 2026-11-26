@@ -94,7 +94,27 @@ function handleApi(request, response) {
 
   if (pathname === '/version') return sendJson(response, { version: 'v1.19.6', meta: true })
   if (pathname === '/configs' && request.method === 'GET') return sendJson(response, configs)
-  if (pathname === '/configs') return sendJson(response, null, 204)
+  if (pathname === '/configs') {
+    // PATCH /configs is the write path the UI uses for mode / TUN; PUT is a reload.
+    if (request.method !== 'PATCH') return sendJson(response, null, 204)
+    let body = ''
+    request.on('data', (chunk) => (body += chunk))
+    request.on('end', () => {
+      try {
+        const patch = JSON.parse(body || '{}')
+        for (const [key, value] of Object.entries(patch)) {
+          configs[key] =
+            value && typeof value === 'object' && !Array.isArray(value)
+              ? { ...(configs[key] ?? {}), ...value }
+              : value
+        }
+        sendJson(response, null, 204)
+      } catch {
+        sendJson(response, { message: 'invalid body' }, 400)
+      }
+    })
+    return true
+  }
   if (pathname === '/proxies') return sendJson(response, { proxies: PROXIES })
   if (pathname === '/providers/proxies') {
     return sendJson(response, {

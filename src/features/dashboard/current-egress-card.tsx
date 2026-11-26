@@ -1,0 +1,212 @@
+import { ArrowUpRight, ChevronRight, Gauge, MousePointerClick, Zap } from 'lucide-react'
+import { Link } from 'react-router'
+
+import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
+import { Card, CardContent } from '@/components/ui/card'
+import {
+  LATENCY_CHIP,
+  LATENCY_TEXT,
+  delayTitle,
+  formatDelay,
+  lastDelay,
+  latencyTone,
+} from '@/features/proxies/proxy-utils'
+import {
+  useConfigsQuery,
+  useGroupDelay,
+  useProxiesQuery,
+  useProxyProvidersQuery,
+  useSelectProxy,
+} from '@/hooks/use-mihomo'
+import { cn } from '@/lib/cn'
+import { formatBytes } from '@/lib/format'
+
+import { fastestNodes, primaryGroup, providerOfNode, subscriptionUsage } from './egress'
+
+interface CurrentEgressCardProps {
+  online: boolean
+  onSwitch: () => void
+}
+
+function UsageBar({ percent }: { percent: number }) {
+  return (
+    <span className="inline-flex h-1.5 w-24 overflow-hidden rounded-full bg-muted align-middle">
+      <span
+        className={cn('h-full rounded-full', percent > 85 ? 'bg-danger' : 'bg-primary')}
+        style={{ width: `${Math.max(2, Math.min(100, percent))}%` }}
+      />
+    </span>
+  )
+}
+
+export function CurrentEgressCard({ online, onSwitch }: CurrentEgressCardProps) {
+  const proxiesQuery = useProxiesQuery()
+  const providersQuery = useProxyProvidersQuery()
+  const configsQuery = useConfigsQuery()
+  const groupDelay = useGroupDelay()
+  const selectProxy = useSelectProxy()
+
+  const proxies = proxiesQuery.data
+  const group = primaryGroup(proxies, configsQuery.data?.mode)
+  const currentName = group?.now
+  const currentNode = currentName ? proxies?.[currentName] : undefined
+  const delay = lastDelay(currentNode)
+  const tone = latencyTone(delay)
+
+  const provider = providerOfNode(providersQuery.data, currentName)
+  const usage = subscriptionUsage(provider)
+  const alternatives = online ? fastestNodes(proxies, group, 3) : []
+  const canTest = online && Boolean(group?.name)
+
+  return (
+    <Card className="relative h-full overflow-hidden">
+      <span className="pointer-events-none absolute inset-x-6 top-0 h-px bg-gradient-to-r from-transparent via-primary/50 to-transparent" />
+      <CardContent className="flex h-full flex-col p-6">
+        <div className="flex items-center justify-between gap-3">
+          <span className="text-xs font-medium tracking-wide text-muted-foreground">当前出口</span>
+          {online ? (
+            <Badge variant="success">已连接</Badge>
+          ) : (
+            <Badge variant="outline">未连接</Badge>
+          )}
+        </div>
+
+        <button
+          type="button"
+          onClick={onSwitch}
+          disabled={!online}
+          className="group -mx-2 mt-4 flex items-start justify-between gap-4 rounded-xl px-2 py-1 text-left transition-colors enabled:hover:bg-muted/50 disabled:cursor-default"
+        >
+          <div className="min-w-0 flex-1">
+            <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
+              {group ? <MousePointerClick className="size-3.5 shrink-0" /> : null}
+              <span className="truncate">{group?.name ?? '未选择分组'}</span>
+              <span className="text-muted-foreground/40">·</span>
+              <span className="shrink-0">
+                {group?.type === 'Selector' ? '手动' : (group?.type ?? '—')}
+              </span>
+              {online && group ? (
+                <ChevronRight className="size-3.5 shrink-0 opacity-0 transition-opacity group-hover:opacity-100" />
+              ) : null}
+            </p>
+
+            <p
+              className={cn(
+                'mt-2 truncate text-xl font-semibold tracking-tight sm:text-2xl',
+                online && currentName ? 'text-foreground' : 'text-muted-foreground',
+              )}
+              title={currentName}
+            >
+              {online ? (currentName ?? '—') : '未连接内核'}
+            </p>
+
+            <div className="mt-2 flex min-h-5 flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
+              {online && !provider ? (
+                <span className="text-muted-foreground/70">内置节点</span>
+              ) : null}
+              {provider ? (
+                <span className="rounded-md bg-muted px-1.5 py-0.5 text-2xs font-medium text-muted-foreground">
+                  {provider.name}
+                </span>
+              ) : null}
+              {usage?.totalBytes ? (
+                <>
+                  <span className="font-mono tabular-nums">
+                    {formatBytes(usage.usedBytes)} / {formatBytes(usage.totalBytes)}
+                  </span>
+                  {usage.percent !== undefined ? <UsageBar percent={usage.percent} /> : null}
+                </>
+              ) : null}
+              {usage?.daysLeft !== undefined ? (
+                <span className={cn(usage.daysLeft <= 3 && 'text-warning')}>
+                  剩 {usage.daysLeft} 天
+                </span>
+              ) : null}
+            </div>
+          </div>
+
+          <div className="flex shrink-0 flex-col items-end gap-1 pt-1">
+            <span
+              className={cn(
+                'font-mono text-3xl leading-none font-semibold tabular-nums',
+                online ? LATENCY_TEXT[tone] : 'text-muted-foreground',
+              )}
+              title={online ? delayTitle(delay) : undefined}
+            >
+              {online ? formatDelay(delay) : '—'}
+            </span>
+            {online ? (
+              <span className="text-2xs text-muted-foreground">
+                {delay && delay > 0 ? 'ms · 最近测速' : ''}
+              </span>
+            ) : null}
+          </div>
+        </button>
+
+        <div className="mt-4 flex flex-wrap items-center gap-2">
+          <Button size="sm" onClick={onSwitch} disabled={!online}>
+            <MousePointerClick className="size-4" />
+            切换节点
+          </Button>
+          <Button
+            variant="outline"
+            size="sm"
+            disabled={!canTest}
+            isLoading={groupDelay.isPending}
+            onClick={() => {
+              if (!group) return
+              groupDelay.mutate({ group: group.name })
+            }}
+          >
+            {groupDelay.isPending ? null : <Gauge className="size-4" />}
+            重新测速
+          </Button>
+          <Link
+            to="/proxies"
+            className="ml-auto inline-flex h-9 items-center gap-1 rounded-[10px] px-3 text-xs font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+          >
+            全部代理
+            <ArrowUpRight className="size-4" />
+          </Link>
+        </div>
+
+        {alternatives.length > 0 ? (
+          <div className="mt-auto flex flex-wrap items-center gap-2 border-t border-border/60 pt-4">
+            <span className="flex items-center gap-1 text-2xs text-muted-foreground">
+              <Zap className="size-3.5" />
+              最快
+            </span>
+            {alternatives.map((proxy) => {
+              const nodeDelay = lastDelay(proxy)
+              return (
+                <button
+                  key={proxy.name}
+                  type="button"
+                  title={`切换到 ${proxy.name} · ${delayTitle(nodeDelay)}`}
+                  onClick={() =>
+                    group && selectProxy.mutate({ group: group.name, name: proxy.name })
+                  }
+                  className={cn(
+                    'inline-flex max-w-[180px] items-center gap-1.5 rounded-lg border border-border/60 bg-muted/40 py-1 pr-1 pl-2 text-xs transition-colors',
+                    'hover:border-border hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring/60 focus-visible:outline-none',
+                  )}
+                >
+                  <span className="truncate text-foreground/85">{proxy.name}</span>
+                  <span
+                    className={cn(
+                      'shrink-0 rounded px-1 py-0.5 font-mono text-2xs tabular-nums',
+                      LATENCY_CHIP[latencyTone(nodeDelay)],
+                    )}
+                  >
+                    {formatDelay(nodeDelay)}
+                  </span>
+                </button>
+              )
+            })}
+          </div>
+        ) : null}
+      </CardContent>
+    </Card>
+  )
+}

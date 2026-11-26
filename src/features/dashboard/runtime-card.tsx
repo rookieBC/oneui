@@ -1,0 +1,174 @@
+import { Check, Copy, Cpu, Globe2, Network, ShieldCheck } from 'lucide-react'
+import { useState } from 'react'
+
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { Segmented } from '@/components/ui/segmented'
+import { useConfigsQuery, useCoreStatus, useSetMode, useSetTun } from '@/hooks/use-mihomo'
+import { describeError } from '@/lib/mihomo/client'
+import type { ProxyMode } from '@/lib/mihomo/types'
+import { useDemoStore } from '@/stores/demo'
+import { useRuntimeStore } from '@/stores/runtime'
+
+import { listeningPorts, tunEnabled } from './egress'
+
+const ROUTING_OPTIONS: { value: ProxyMode; label: string }[] = [
+  { value: 'rule', label: '规则' },
+  { value: 'global', label: '全局' },
+  { value: 'direct', label: '直连' },
+]
+
+const PROXY_OPTIONS = [
+  { value: 'normal', label: '普通' },
+  { value: 'system', label: '系统' },
+  { value: 'tun', label: 'TUN' },
+] as const
+
+type ProxyModeKind = (typeof PROXY_OPTIONS)[number]['value']
+
+function CopyablePort({ port }: { port: number }) {
+  const [copied, setCopied] = useState(false)
+
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(String(port))
+      setCopied(true)
+      window.setTimeout(() => setCopied(false), 1200)
+    } catch {
+      // Clipboard is unavailable outside secure contexts; keep the value visible.
+    }
+  }
+
+  return (
+    <button
+      type="button"
+      onClick={copy}
+      title="复制端口"
+      className="group inline-flex items-center gap-1.5 rounded-md px-1 py-0.5 font-mono text-xs tabular-nums transition-colors hover:bg-muted"
+    >
+      {port}
+      {copied ? (
+        <Check className="size-3.5 text-success" />
+      ) : (
+        <Copy className="size-3.5 text-muted-foreground/50 group-hover:text-muted-foreground" />
+      )}
+    </button>
+  )
+}
+
+export function RuntimeCard({ online }: { online: boolean }) {
+  const configsQuery = useConfigsQuery()
+  const setMode = useSetMode()
+  const setTun = useSetTun()
+  const { version } = useCoreStatus()
+  const demo = useDemoStore((state) => state.active)
+  const systemProxy = useRuntimeStore((state) => state.systemProxy)
+  const setSystemProxy = useRuntimeStore((state) => state.setSystemProxy)
+
+  const configs = configsQuery.data
+  const routing = configs?.mode ?? 'rule'
+  const tun = tunEnabled(configs)
+  const proxyMode: ProxyModeKind = tun ? 'tun' : systemProxy ? 'system' : 'normal'
+  const ports = listeningPorts(configs)
+  const tunAvailable = Boolean(configs?.tun)
+  const systemAvailable = demo
+
+  const changeProxyMode = (next: ProxyModeKind) => {
+    if (next === 'normal') {
+      if (tun) setTun.mutate(false)
+      setSystemProxy(false)
+      return
+    }
+    if (next === 'system') {
+      if (tun) setTun.mutate(false)
+      setSystemProxy(true)
+      return
+    }
+    setSystemProxy(false)
+    setTun.mutate(true)
+  }
+
+  return (
+    <Card className="flex h-full flex-col">
+      <CardHeader className="pb-3">
+        <CardTitle>运行状态</CardTitle>
+        <CardDescription>改完立即生效，不需要重载配置。</CardDescription>
+      </CardHeader>
+      <CardContent className="flex flex-1 flex-col gap-4">
+        <div className="flex items-center gap-3">
+          <span className="w-14 shrink-0 text-xs text-muted-foreground">路由</span>
+          <Segmented
+            ariaLabel="路由模式"
+            value={routing}
+            options={ROUTING_OPTIONS}
+            disabled={!online || setMode.isPending}
+            onChange={(mode) => setMode.mutate(mode)}
+            className="flex-1"
+          />
+        </div>
+
+        <div className="flex flex-col gap-1.5">
+          <div className="flex items-center gap-3">
+            <span className="w-14 shrink-0 text-xs text-muted-foreground">代理</span>
+            <Segmented
+              ariaLabel="代理方式"
+              value={proxyMode}
+              options={PROXY_OPTIONS.map((option) => ({
+                ...option,
+                disabled:
+                  !online ||
+                  setTun.isPending ||
+                  (option.value === 'tun' && !tunAvailable) ||
+                  (option.value === 'system' && !systemAvailable),
+              }))}
+              onChange={changeProxyMode}
+              className="flex-1"
+            />
+          </div>
+          <p className="pl-[68px] text-2xs leading-relaxed text-muted-foreground/70">
+            {systemAvailable
+              ? '系统代理会接管本机所有应用的流量。'
+              : '“系统”需桌面客户端接管；TUN 由内核开启，接管全部网卡流量。'}
+          </p>
+        </div>
+
+        <div className="mt-auto space-y-2.5 border-t border-border/60 pt-4">
+          {ports.length > 0 ? (
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5">
+              {ports.map((entry) => (
+                <span key={entry.label} className="inline-flex items-center gap-1 text-2xs">
+                  <span className="text-muted-foreground">{entry.label}</span>
+                  <CopyablePort port={entry.port} />
+                </span>
+              ))}
+            </div>
+          ) : null}
+
+          <div className="flex flex-wrap items-center gap-1.5 text-2xs text-muted-foreground">
+            <span className="inline-flex items-center gap-1 rounded-md bg-muted px-1.5 py-0.5">
+              <Cpu className="size-3" />
+              {online && version ? `mihomo ${version}` : 'mihomo —'}
+            </span>
+            <span className="inline-flex items-center gap-1 rounded-md bg-muted px-1.5 py-0.5">
+              <Network className="size-3" />
+              局域网 {configs?.['allow-lan'] ? '允许' : '关闭'}
+            </span>
+            <span className="inline-flex items-center gap-1 rounded-md bg-muted px-1.5 py-0.5">
+              <Globe2 className="size-3" />
+              IPv6 {configs?.ipv6 ? '开' : '关'}
+            </span>
+            {tun ? (
+              <span className="inline-flex items-center gap-1 rounded-md bg-primary/10 px-1.5 py-0.5 text-primary">
+                <ShieldCheck className="size-3" />
+                TUN {configs?.tun?.stack ?? ''}
+              </span>
+            ) : null}
+          </div>
+
+          {setMode.isError || setTun.isError ? (
+            <p className="text-2xs text-danger">{describeError(setMode.error ?? setTun.error)}</p>
+          ) : null}
+        </div>
+      </CardContent>
+    </Card>
+  )
+}

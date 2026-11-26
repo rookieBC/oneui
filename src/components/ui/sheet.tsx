@@ -11,17 +11,30 @@ interface SheetProps {
   description?: string
   children: ReactNode
   className?: string
+  /** Edge the drawer is anchored to. */
+  side?: 'left' | 'right'
 }
 
-/** A left-anchored drawer used for navigation on small screens. */
-export function Sheet({ open, onOpenChange, title, description, children, className }: SheetProps) {
+/** An edge-anchored drawer: navigation on small screens, detail panels on any size. */
+export function Sheet({
+  open,
+  onOpenChange,
+  title,
+  description,
+  children,
+  className,
+  side = 'left',
+}: SheetProps) {
   return (
     <DialogPrimitive.Root open={open} onOpenChange={onOpenChange}>
       <DialogPrimitive.Portal>
         <DialogPrimitive.Overlay className="ui-overlay fixed inset-0 z-50 bg-overlay backdrop-blur-[2px]" />
         <DialogPrimitive.Content
           className={cn(
-            'ui-drawer fixed inset-y-0 left-0 z-50 flex w-[320px] max-w-[86vw] flex-col border-r border-border bg-card shadow-popover outline-none',
+            'fixed inset-y-0 z-50 flex flex-col border-border bg-card shadow-popover outline-none',
+            side === 'left'
+              ? 'ui-drawer left-0 w-[320px] max-w-[86vw] border-r'
+              : 'ui-drawer-right right-0 w-[440px] max-w-[92vw] border-l',
             className,
           )}
         >

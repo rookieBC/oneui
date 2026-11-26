@@ -64,6 +64,21 @@ features/*/            页面与业务组件
 - 演示状态只存在于内存，不写入 localStorage；`?demo` 不进入持久化配置。
 - 顶部横幅始终可见，保存真实连接配置会自动退出演示。
 
+### 概览页结构
+
+概览页只回答两个问题：**现在走哪个出口**、**内核怎么跑**。其余指标降级为底部一条细带。
+
+- `features/dashboard/egress.ts` 把 mihomo 的原始数据收敛成出口视图模型：
+  `primaryGroup`（全局模式优先 `GLOBAL`，否则首个 `Selector`）、`providerOfNode`（节点 → 订阅）、
+  `subscriptionUsage`（已用 / 总量 / 百分比 / 剩余天数）、`listeningPorts`、`tunEnabled`。
+  页面组件不直接遍历 `proxies`，避免同类判断散落。
+- 出口卡片：节点名 + 延迟 + 所属订阅，点击任意处打开「切换节点」弹窗；「最快」chips 直接切换。
+- 运行卡片：路由（`PATCH /configs { mode }`）与代理方式（普通 / 系统 / TUN）两组 Segmented，端口可点击复制。
+- 系统代理是 OS 能力，Web UI 无法真正打开：`stores/runtime.ts` 只记录「意图」，
+  真实模式禁用它并提示需桌面客户端接管；TUN 则走 `PATCH /configs { tun: { enable } }`，状态来自内核。
+- 流量 / 内存 / 连接数收敛成 4 个 65px 高的指标块（`metric-strip.tsx`），点击打开右侧「运行详情」
+  抽屉（大图 + 累计流量 + 内存上限 + 系统信息），不占用首屏主区域。
+
 ### 连接与安全
 
 - endpoint 为空表示「当前站点」，用于 mihomo 直接托管 UI 的场景；首次加载会自动探测 `/version`。

@@ -6,6 +6,9 @@ export interface SegmentedOption<T extends string> {
   value: T
   label: ReactNode
   icon?: ReactNode
+  /** Option-level lock, e.g. a switch the web UI cannot flip. */
+  disabled?: boolean
+  title?: string
 }
 
 interface SegmentedProps<T extends string> {
@@ -39,7 +42,8 @@ export function Segmented<T extends string>({
             type="button"
             role="radio"
             aria-checked={active}
-            disabled={disabled}
+            disabled={disabled || option.disabled}
+            title={option.title}
             onClick={() => onChange(option.value)}
             className={cn(
               'inline-flex h-8 flex-1 items-center justify-center gap-1.5 rounded-[7px] px-3.5 text-xs font-medium whitespace-nowrap transition-colors',

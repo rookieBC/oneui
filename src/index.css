@@ -201,6 +201,14 @@
   .ui-drawer[data-state='closed'] {
     animation: ui-slide-out 160ms ease-in;
   }
+
+  .ui-drawer-right[data-state='open'] {
+    animation: ui-slide-in-right 220ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .ui-drawer-right[data-state='closed'] {
+    animation: ui-slide-out-right 160ms ease-in;
+  }
 }
 
 @keyframes ui-fade-in {
@@ -258,5 +266,23 @@
   }
   to {
     transform: translateX(-100%);
+  }
+}
+
+@keyframes ui-slide-in-right {
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+@keyframes ui-slide-out-right {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(100%);
   }
 }

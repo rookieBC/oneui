@@ -163,6 +163,29 @@ export function useSetMode() {
   })
 }
 
+export function useSetTun() {
+  const client = useMihomoClient()
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: (enable: boolean) => client.patchConfigs({ tun: { enable } }),
+    onMutate: (enable) => {
+      const key = mihomoKeys.configs(client.baseUrl)
+      const previous = queryClient.getQueryData<ConfigSummary>(key)
+      queryClient.setQueryData<ConfigSummary>(key, (old) =>
+        old ? { ...old, tun: { ...old.tun, enable } } : old,
+      )
+      return { previous, key }
+    },
+    onError: (_error, _enable, context) => {
+      if (context?.previous) queryClient.setQueryData(context.key, context.previous)
+    },
+    onSettled: () => {
+      void queryClient.invalidateQueries({ queryKey: mihomoKeys.configs(client.baseUrl) })
+    },
+  })
+}
+
 export function useSelectProxy() {
   const client = useMihomoClient()
   const queryClient = useQueryClient()

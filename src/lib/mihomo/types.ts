@@ -142,6 +142,14 @@ export interface ConnectionsSnapshot {
   memory?: number
 }
 
+export interface TunConfig {
+  enable?: boolean
+  stack?: string
+  device?: string
+  'auto-route'?: boolean
+  'auto-detect-interface'?: boolean
+}
+
 export interface ConfigSummary {
   port?: number
   'socks-port'?: number
@@ -153,6 +161,7 @@ export interface ConfigSummary {
   mode?: ProxyMode
   'log-level'?: LogLevel
   ipv6?: boolean
+  tun?: TunConfig
   'external-controller'?: string
   'external-ui'?: string
   secret?: string

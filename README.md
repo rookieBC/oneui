@@ -6,6 +6,10 @@ OneUI 直接连接 mihomo 的 `external-controller`，不需要额外后端；�
 
 ![概览](docs/assets/dashboard-dark.png)
 
+![概览（浅色）](docs/assets/dashboard-light.png)
+
+![概览（移动端）](docs/assets/dashboard-mobile.png)
+
 ![代理页（深色）](docs/assets/proxies-dark.png)
 
 ![代理页（浅色）](docs/assets/proxies-light.png)
