@@ -11,6 +11,7 @@ import {
   delayTitle,
   formatDelay,
   lastDelay,
+  type LatencyTone,
   latencyTone,
 } from '@/features/proxies/proxy-utils'
 import {
@@ -32,29 +33,25 @@ import {
   subscriptionUsage,
 } from './egress'
 
-/** 延迟刻度：0–500ms 铺满，超出的钉在右端。 */
-const SCALE_MAX = 500
+/** 五格信号条：把延迟档位画成柱状，避免进度条那种「完成了多少」的误读。 */
+const BAR_HEIGHTS = ['h-1', 'h-1.5', 'h-2', 'h-2.5', 'h-3']
+const BAR_LEVEL: Record<LatencyTone, number> = { fast: 5, medium: 3, slow: 2, timeout: 0 }
 
-function LatencyScale({ delay, online }: { delay: number | undefined; online: boolean }) {
-  const active = online && Boolean(delay && delay > 0)
-  const percent = active ? Math.min(100, ((delay as number) / SCALE_MAX) * 100) : 0
-
+function SignalBars({ tone, online }: { tone: LatencyTone; online: boolean }) {
+  const level = online ? BAR_LEVEL[tone] : 0
   return (
-    <div aria-hidden className="space-y-1.5">
-      <div className="relative h-1.5 rounded-full bg-gradient-to-r from-success/20 via-warning/20 to-danger/20">
-        {active ? (
-          <span
-            className="absolute top-1/2 size-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-background bg-foreground"
-            style={{ left: `${percent}%` }}
-          />
-        ) : null}
-      </div>
-      <div className="relative h-4 text-2xs text-muted-foreground/70 tabular-nums">
-        <span className="absolute left-0">0</span>
-        <span className="absolute left-[40%] -translate-x-1/2">200</span>
-        <span className="absolute right-0">500ms</span>
-      </div>
-    </div>
+    <span aria-hidden className="flex items-end gap-0.5 pb-1.5">
+      {BAR_HEIGHTS.map((height, index) => (
+        <span
+          key={height}
+          className={cn(
+            'w-1 rounded-full',
+            height,
+            index < level ? cn('bg-current', LATENCY_TEXT[tone]) : 'bg-muted-foreground/25',
+          )}
+        />
+      ))}
+    </span>
   )
 }
 
@@ -173,10 +170,9 @@ export function CurrentEgressCard({ online, onSwitch }: CurrentEgressCardProps) 
                 {online ? formatDelay(delay) : '—'}
               </span>
               <span className="text-2xs text-muted-foreground">ms</span>
+              <SignalBars tone={tone} online={online} />
             </span>
           </button>
-
-          <LatencyScale delay={delay} online={online} />
 
           <div className="flex flex-wrap items-center gap-2">
             <Button size="sm" onClick={onSwitch} disabled={!online}>
