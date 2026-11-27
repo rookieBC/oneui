@@ -78,7 +78,8 @@ features/*/            页面与业务组件
   切换 / 测速按钮、最快节点列表（整行：名字左、延迟右）、全部代理，五段 `justify-between` 铺满整列高度。
   延迟不再用进度条：延迟是标量，画成 0–500 的填充分数会被读成「完成度」。
   `xl` 以下退回单列：品牌栏隐藏，旗帜图标顶在名字前，订阅条排到最后，DOM 不重复渲染。
-- 运行卡片：路由（`PATCH /configs { mode }`）与代理方式（普通 / 系统 / TUN）两组 Segmented，端口可点击复制；
+- 运行卡片：路由（`PATCH /configs { mode }`）与代理方式（普通 / 系统 / TUN）两组 Segmented；
+  端口是等宽三格磁贴（混合 / HTTP / SOCKS），标签在上、端口在下，整块可点复制；
   局域网开关走 `PATCH /configs { allow-lan }`，开启后显示实际监听地址（`bind-address:port`），
   若内核没配 `authentication` 则标「无认证」，提示公共网络风险。
 - 系统代理是 OS 能力，Web UI 无法真正打开：`stores/runtime.ts` 只记录「意图」，

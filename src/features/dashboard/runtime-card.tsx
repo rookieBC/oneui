@@ -33,7 +33,7 @@ const PROXY_OPTIONS = [
 
 type ProxyModeKind = (typeof PROXY_OPTIONS)[number]['value']
 
-function CopyablePort({ port }: { port: number }) {
+function PortTile({ label, port }: { label: string; port: number }) {
   const [copied, setCopied] = useState(false)
 
   const copy = async () => {
@@ -50,15 +50,21 @@ function CopyablePort({ port }: { port: number }) {
     <button
       type="button"
       onClick={copy}
-      title="复制端口"
-      className="group inline-flex items-center gap-1.5 rounded-md px-1 py-0.5 font-mono text-xs tabular-nums transition-colors hover:bg-muted"
-    >
-      {port}
-      {copied ? (
-        <Check className="size-3.5 text-success" />
-      ) : (
-        <Copy className="size-3.5 text-muted-foreground/50 group-hover:text-muted-foreground" />
+      title={`复制 ${label} 端口 ${port}`}
+      className={cn(
+        'group flex min-w-0 flex-col gap-1 rounded-lg border border-border/60 bg-muted/20 px-2.5 py-2 text-left transition-colors',
+        'hover:border-border hover:bg-muted/40 focus-visible:ring-2 focus-visible:ring-ring/60 focus-visible:outline-none',
       )}
+    >
+      <span className="truncate text-2xs text-muted-foreground">{label}</span>
+      <span className="flex items-center gap-1 font-mono text-xs tabular-nums">
+        <span className="truncate">{port}</span>
+        {copied ? (
+          <Check className="size-3 shrink-0 text-success" />
+        ) : (
+          <Copy className="size-3 shrink-0 text-muted-foreground/40 group-hover:text-muted-foreground" />
+        )}
+      </span>
     </button>
   )
 }
@@ -143,12 +149,12 @@ export function RuntimeCard({ online }: { online: boolean }) {
 
         <div className="mt-auto space-y-2.5 border-t border-border/60 pt-4">
           {ports.length > 0 ? (
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5">
+            <div
+              className="grid gap-2"
+              style={{ gridTemplateColumns: `repeat(${ports.length}, minmax(0, 1fr))` }}
+            >
               {ports.map((entry) => (
-                <span key={entry.label} className="inline-flex items-center gap-1 text-2xs">
-                  <span className="text-muted-foreground">{entry.label}</span>
-                  <CopyablePort port={entry.port} />
-                </span>
+                <PortTile key={entry.label} label={entry.label} port={entry.port} />
               ))}
             </div>
           ) : null}
