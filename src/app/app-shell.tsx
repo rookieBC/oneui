@@ -10,7 +10,7 @@ import { Topbar } from '@/components/layout/topbar'
 function RouteFallback() {
   return (
     <div className="flex flex-1 animate-pulse flex-col gap-4">
-      <div className="grid flex-1 gap-4 xl:grid-cols-[minmax(0,1.6fr)_minmax(320px,1fr)]">
+      <div className="grid flex-1 gap-4 xl:grid-cols-[minmax(0,2fr)_minmax(320px,1fr)]">
         <div className="h-full min-h-[371px] rounded-xl border border-border/60 bg-card" />
         <div className="h-full min-h-[371px] rounded-xl border border-border/60 bg-card" />
       </div>

@@ -29,7 +29,7 @@ export default function DashboardPage() {
 
       {online ? (
         <>
-          <div className="grid gap-4 xl:flex-1 xl:grid-cols-[minmax(0,1.6fr)_minmax(320px,1fr)]">
+          <div className="grid gap-4 xl:flex-1 xl:grid-cols-[minmax(0,2fr)_minmax(320px,1fr)]">
             <CurrentEgressCard online={online} onSwitch={() => setSwitchOpen(true)} />
             <RuntimeCard online={online} />
           </div>

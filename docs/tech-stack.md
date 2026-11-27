@@ -72,13 +72,12 @@ features/*/            页面与业务组件
   `primaryGroup`（全局模式优先 `GLOBAL`，否则首个 `Selector`）、`providerOfNode`（节点 → 订阅）、
   `subscriptionUsage`（已用 / 总量 / 百分比 / 剩余天数）、`listeningPorts`、`tunEnabled`。
   页面组件不直接遍历 `proxies`，避免同类判断散落。
-- 出口卡片：`xl` 以上是三栏结构，两栏之间用 `border-r` 画竖线——
-  80px 品牌脊柱（OneUI 简笔标 + 字标，底部「当前出口 / 已连接」）、
-  节点栏（分组行、`text-3xl` 节点名 + `text-4xl` 延迟 + 5 格信号条、切换 / 测速按钮）、
-  168px 信息栏（订阅用量、最快 chips、全部代理）。列间 `justify-between` 让上中下三段贴齐。
-  节点名 `xl:whitespace-normal xl:text-balance`，窄列时换行而不是省略。
-  延迟用 5 格柱状分档（不是进度条——延迟是标量，画成百分比会误导），未亮格 `muted-foreground/25`。
-  `xl` 以下回到单列（旗帜在左、延迟右对齐），订阅与最快仍排在操作行之后，DOM 不重复渲染。
+- 出口卡片：`xl` 以上是「品牌栏 + 信息栏」的两列网格（2fr : 1fr 的栅格里占 2fr）——
+  左列 46% 是 240px 的 OneUI 简笔标 + 字标，垂直居中，底部挂订阅用量条；
+  右列是状态行（圆点 + 已连接 + 分组 + 手动）、节点名（`text-3xl`）、协议与延迟（`ANYTLS · 92 ms` + 5 格信号条）、
+  切换 / 测速按钮、最快 chips、全部代理，五段 `justify-between` 铺满整列高度。
+  延迟不再用进度条：延迟是标量，画成 0–500 的填充分数会被读成「完成度」。
+  `xl` 以下退回单列：品牌栏隐藏，旗帜图标顶在名字前，订阅条排到最后，DOM 不重复渲染。
 - 运行卡片：路由（`PATCH /configs { mode }`）与代理方式（普通 / 系统 / TUN）两组 Segmented，端口可点击复制；
   局域网开关走 `PATCH /configs { allow-lan }`，开启后显示实际监听地址（`bind-address:port`），
   若内核没配 `authentication` 则标「无认证」，提示公共网络风险。
