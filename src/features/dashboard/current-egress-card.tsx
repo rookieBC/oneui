@@ -198,38 +198,40 @@ export function CurrentEgressCard({ online, onSwitch }: CurrentEgressCardProps) 
           </div>
 
           {alternatives.length > 0 ? (
-            <div className="flex flex-wrap items-center gap-2 border-t border-border/60 pt-4">
-              <span className="flex items-center gap-1 text-2xs text-muted-foreground">
+            <div className="border-t border-border/60 pt-4">
+              <div className="flex items-center gap-1 text-2xs text-muted-foreground">
                 <Zap className="size-3.5" />
                 最快
-              </span>
-              {alternatives.map((proxy) => {
-                const nodeDelay = lastDelay(proxy)
-                return (
-                  <button
-                    key={proxy.name}
-                    type="button"
-                    title={`切换到 ${proxy.name} · ${delayTitle(nodeDelay)}`}
-                    onClick={() =>
-                      group && selectProxy.mutate({ group: group.name, name: proxy.name })
-                    }
-                    className={cn(
-                      'inline-flex max-w-[180px] items-center gap-1.5 rounded-lg border border-border/60 bg-muted/40 py-1 pr-1 pl-2 text-xs transition-colors',
-                      'hover:border-border hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring/60 focus-visible:outline-none',
-                    )}
-                  >
-                    <span className="truncate text-foreground/85">{proxy.name}</span>
-                    <span
+              </div>
+              <div className="mt-2 flex flex-col gap-1">
+                {alternatives.map((proxy) => {
+                  const nodeDelay = lastDelay(proxy)
+                  return (
+                    <button
+                      key={proxy.name}
+                      type="button"
+                      title={`切换到 ${proxy.name} · ${delayTitle(nodeDelay)}`}
+                      onClick={() =>
+                        group && selectProxy.mutate({ group: group.name, name: proxy.name })
+                      }
                       className={cn(
-                        'shrink-0 rounded px-1 py-0.5 font-mono text-2xs tabular-nums',
-                        LATENCY_CHIP[latencyTone(nodeDelay)],
+                        'flex w-full items-center justify-between gap-2 rounded-lg border border-border/60 bg-muted/30 px-2.5 py-1.5 text-xs transition-colors',
+                        'hover:border-border hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring/60 focus-visible:outline-none',
                       )}
                     >
-                      {formatDelay(nodeDelay)}
-                    </span>
-                  </button>
-                )
-              })}
+                      <span className="truncate text-foreground/85">{proxy.name}</span>
+                      <span
+                        className={cn(
+                          'shrink-0 rounded px-1 py-0.5 font-mono text-2xs tabular-nums',
+                          LATENCY_CHIP[latencyTone(nodeDelay)],
+                        )}
+                      >
+                        {formatDelay(nodeDelay)}
+                      </span>
+                    </button>
+                  )
+                })}
+              </div>
             </div>
           ) : null}
 
