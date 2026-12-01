@@ -1,5 +1,6 @@
-import type { ConfigSummary, Connection, DelayHistory, Proxy } from '@/lib/mihomo/types'
+import type { ConfigSummary, DelayHistory, Proxy } from '@/lib/mihomo/types'
 
+import { clearDemoConnections, demoConnectionsSnapshot, removeDemoConnection } from './connections'
 import {
   DEMO_CONFIGS,
   DEMO_GROUPS,
@@ -12,33 +13,10 @@ import {
 interface DemoState {
   proxies: Record<string, Proxy>
   configs: ConfigSummary
-  connections: Connection[]
   baseDelays: Map<string, number>
 }
 
 let state: DemoState | null = null
-
-function buildConnections(): Connection[] {
-  return Array.from({ length: 42 }, (_, index) => ({
-    id: `demo-${index}`,
-    metadata: {
-      network: index % 3 === 0 ? 'udp' : 'tcp',
-      type: 'HTTP',
-      sourceIP: '127.0.0.1',
-      destinationIP: '104.16.132.229',
-      sourcePort: String(51000 + index),
-      destinationPort: '443',
-      host: `service-${index}.example.com`,
-      processPath: '/Applications/Browser.app/Contents/MacOS/Browser',
-    },
-    upload: index * 1024,
-    download: index * 4096,
-    start: new Date(Date.now() - index * 60_000).toISOString(),
-    chains: ['🇭🇰 香港 01 | IPLC 1x', '🚀 节点选择'],
-    rule: 'GeoSite',
-    rulePayload: 'netflix',
-  }))
-}
 
 function buildState(): DemoState {
   const proxies: Record<string, Proxy> = {}
@@ -74,7 +52,6 @@ function buildState(): DemoState {
   return {
     proxies,
     configs: { ...(DEMO_CONFIGS as ConfigSummary) },
-    connections: buildConnections(),
     baseDelays,
   }
 }
@@ -231,20 +208,14 @@ export async function demoFetch(input: RequestInfo | URL, init?: RequestInit): P
   if (pathname === '/rules') return json({ rules: DEMO_RULES })
 
   if (pathname === '/connections' && method === 'GET') {
-    return json({
-      downloadTotal: 18_874_368,
-      uploadTotal: 4_294_967,
-      connections: current.connections,
-      memory: 12_582_912,
-    })
+    return json({ ...demoConnectionsSnapshot(), memory: 12_582_912 })
   }
   if (pathname === '/connections' && method === 'DELETE') {
-    current.connections = []
+    clearDemoConnections()
     return noContent()
   }
   if (pathname.startsWith('/connections/') && method === 'DELETE') {
-    const id = pathname.slice('/connections/'.length)
-    current.connections = current.connections.filter((connection) => connection.id !== id)
+    removeDemoConnection(decodeURIComponent(pathname.slice('/connections/'.length)))
     return noContent()
   }
 
