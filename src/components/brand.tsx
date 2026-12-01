@@ -32,6 +32,7 @@ export function BrandMark({ className }: BrandMarkProps) {
       <rect width="64" height="64" rx="16" fill={`url(#${gradientId})`} />
       <path
         d="M25 27.5 33.5 21v23"
+        fill="none"
         stroke="#fff"
         strokeWidth="5"
         strokeLinecap="round"
@@ -39,6 +40,7 @@ export function BrandMark({ className }: BrandMarkProps) {
       />
       <path
         d="M42.5 24.5a12.5 12.5 0 0 1 0 15"
+        fill="none"
         stroke="#fff"
         strokeOpacity=".55"
         strokeWidth="4"
