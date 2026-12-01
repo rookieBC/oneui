@@ -108,6 +108,21 @@ features/*/            页面与业务组件
   每行 X 关闭单条，「全部断开」走二次确认 Dialog；页脚常驻实时状态、条数、累计流量与当前速率。
 - 移动端：隐藏节点 / 规则 / 流量列，节点与下行流量并进副行；工具栏拆成「搜索」「类型」「排序 + 断开」三行，不压输入框。
 
+### 订阅与规则页
+
+- `features/providers/provider-utils.ts` 负责把 Provider 的原始结构收敛成视图：
+  `providerUsage`（上传 + 下载 = 已用，`Expire` 秒级时间戳换算剩余天数，0 视为无到期）、
+  `providerNodeStats`（可用数、延迟中位数、最快值）、`vehicleLabel`（HTTP / File / Inline）。
+- 更新走 `PUT /providers/{proxies,rules}/:name`，健康检查走
+  `GET /providers/proxies/:name/healthcheck`；两个 mutation 结束后都失效
+  `proxies` 与对应 provider 列表，因为节点集合 / 延迟会变。
+- 单个更新与「全部更新」共用同一批 mutation，按钮的 pending 态按 `variables === name` 判断，
+  因此几行可以各自转圈而不会整页禁用。
+- 规则页复用 `components/virtual-list.tsx`（连接页同一个窗口化实现），行高 48 px；
+  类型分组（域名 / IP / 进程 / 其它）在 `rule-utils.ts` 里定义，切分组和搜索都是纯函数过滤。
+- 演示与 mock 都实现了 provider 的三个写接口：更新会把节点延迟重新抖动并前移 `updatedAt`，
+  健康检查只刷新延迟，规则集更新只改时间戳——因此按钮的反馈是可见的，而不是假的 204。
+
 ### 连接与安全
 
 - endpoint 为空表示「当前站点」，用于 mihomo 直接托管 UI 的场景；首次加载会自动探测 `/version`。
