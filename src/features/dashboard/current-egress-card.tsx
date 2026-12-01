@@ -92,10 +92,6 @@ export function CurrentEgressCard({ online, onSwitch }: CurrentEgressCardProps) 
         {/* 左：大 logo 占位，订阅条挂在同列底部 */}
         <div className="relative hidden flex-col justify-center xl:col-start-1 xl:row-start-1 xl:flex">
           <div className="relative flex flex-col items-center gap-6">
-            <span
-              aria-hidden
-              className="pointer-events-none absolute top-1/2 left-1/2 size-72 -translate-x-1/2 -translate-y-1/2 rounded-full bg-primary/20 blur-3xl"
-            />
             <BrandMark className="relative size-60" />
             <div className="text-center leading-tight">
               <div className="text-lg font-semibold tracking-tight">OneUI</div>
@@ -136,7 +132,7 @@ export function CurrentEgressCard({ online, onSwitch }: CurrentEgressCardProps) 
               {flag || !online ? (
                 <span
                   aria-hidden
-                  className="grid size-11 shrink-0 place-items-center rounded-xl border border-border/60 bg-gradient-to-br from-primary/15 via-muted/40 to-transparent shadow-sm xl:hidden"
+                  className="grid size-11 shrink-0 place-items-center rounded-xl border border-border/60 bg-gradient-to-br from-primary/15 via-muted/40 to-transparent xl:hidden"
                 >
                   {flag ? (
                     <span className="text-xl leading-none">{flag}</span>
