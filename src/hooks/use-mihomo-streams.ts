@@ -2,8 +2,13 @@ import { useCallback, useEffect, useState } from 'react'
 
 import { useMihomoClient } from '@/hooks/use-mihomo'
 import { useStream } from '@/hooks/use-stream'
+import {
+  connectionTotals,
+  demoConnectionsSnapshot,
+  tickDemoConnections,
+} from '@/lib/demo/connections'
 import type { StreamStatus } from '@/lib/mihomo/stream'
-import type { MemorySample, TrafficSample } from '@/lib/mihomo/types'
+import type { ConnectionsSnapshot, MemorySample, TrafficSample } from '@/lib/mihomo/types'
 
 /** Number of seconds shown in the traffic chart. */
 export const TRAFFIC_WINDOW = 150
@@ -135,6 +140,69 @@ export function useMemoryStream(enabled: boolean): MemoryStream {
 
   return {
     sample: states.get(client.baseUrl) ?? EMPTY_MEMORY,
+    status: simulated ? (enabled ? 'open' : 'closed') : streamStatus,
+  }
+}
+
+const EMPTY_CONNECTIONS: ConnectionsSnapshot = {
+  connections: [],
+  downloadTotal: 0,
+  uploadTotal: 0,
+}
+
+export interface ConnectionsStream {
+  snapshot: ConnectionsSnapshot
+  status: StreamStatus
+}
+
+/**
+ * Live connection table. mihomo pushes a full snapshot on every open/close,
+ * so the list is replaced rather than merged; callers should treat it as immutable.
+ */
+export function useConnectionsStream(enabled: boolean): ConnectionsStream {
+  const client = useMihomoClient()
+  const simulated = client.kind === 'demo'
+  const [states, setStates] = useState<Map<string, ConnectionsSnapshot>>(() =>
+    simulated ? new Map([[client.baseUrl, demoConnectionsSnapshot()]]) : new Map(),
+  )
+  const [streamStatus, setStreamStatus] = useState<StreamStatus>('closed')
+
+  const handleMessage = useCallback(
+    (next: ConnectionsSnapshot) => {
+      setStates((previous) => {
+        const updated = new Map(previous)
+        updated.set(client.baseUrl, next)
+        return updated
+      })
+    },
+    [client.baseUrl],
+  )
+
+  useStream<ConnectionsSnapshot>(
+    enabled && !simulated ? client.connectionsUrl() : null,
+    handleMessage,
+    setStreamStatus,
+  )
+
+  // Demo mode has no WebSocket: churn the table locally once a second.
+  useEffect(() => {
+    if (!simulated || !enabled) return
+    const timer = setInterval(() => {
+      const connections = tickDemoConnections()
+      setStates((previous) => {
+        const updated = new Map(previous)
+        updated.set(client.baseUrl, {
+          connections,
+          ...connectionTotals(connections),
+        })
+        return updated
+      })
+    }, 1000)
+    return () => clearInterval(timer)
+  }, [simulated, enabled, client.baseUrl])
+
+  return {
+    snapshot: states.get(client.baseUrl) ?? EMPTY_CONNECTIONS,
     status: simulated ? (enabled ? 'open' : 'closed') : streamStatus,
   }
 }
