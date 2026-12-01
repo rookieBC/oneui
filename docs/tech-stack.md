@@ -86,9 +86,27 @@ features/*/            页面与业务组件
   真实模式禁用它并提示需桌面客户端接管；TUN 则走 `PATCH /configs { tun: { enable } }`，状态来自内核。
 - 流量 / 内存 / 连接数收敛成 4 个 65px 高的指标块（`metric-strip.tsx`），点击打开右侧「运行详情」
   抽屉（大图 + 累计流量 + 内存上限 + 系统信息），不占用首屏主区域。
-- **高度自适应**：`main` 是 `flex` 列，概览根节点 `flex-1`，两张卡片吃掉剩余高度、指标带固定在底部，
-  任何视口高度都刚好一屏；卡片内部用 `flex-1` + 居中分配空白（节点块居中、操作区贴底），
-  屏幕变矮时回落到自然高度并滚动，不会被压扁。移动端单列自然堆叠，不强行撑满。
+- **高度自适应**：外壳锁在视口高度（`h-dvh` + `overflow-hidden`），滚动交给 `main`；
+  概览根节点 `flex-1`，两张卡片吃掉剩余高度、指标带固定在底部，任何视口高度都刚好一屏；
+  卡片内部用 `flex-1` + 居中分配空白（节点块居中、操作区贴底）。移动端单列自然堆叠，由 `main` 滚动。
+
+### 连接页结构
+
+连接表的数据量可能上千，刷新频率是秒级，因此页面围绕「虚拟化 + 单一数据源」设计。
+
+- 数据源：`useConnectionsStream` 走 `/connections` WebSocket（内核每次连接增减都推全量快照）；
+  未连上时回落到 `useConnectionsQuery` 的轮询结果，保证首屏不空。
+- 演示模式：`lib/demo/connections.ts` 维护一个模块级连接仓库，REST mock 与流模拟共用，
+  因此 `?demo` 里断开单条 / 全部断开都会真的消失，1 s 后按新连接自然回填。
+  规则与链路由域名推导（`github` → `GeoSite(github)`、`REJECT` 链路流量恒为 0），不出现「被拒绝却下载 5 MB」。
+- 视图模型集中在 `features/connections/connection-utils.ts`：`hostOf`（host → sniffHost → IP:port）、
+  `processNameOf`（从 `.app/Contents/MacOS/...` 取应用名）、`nodeOf / groupOf`（chains 首尾）、
+  `filterConnections`（关键词 × TCP/UDP × 排序）、`sumConnections`。
+- 列表：`virtual-list.tsx` 固定行高窗口化（60 px），只挂载可视区 + 8 行 overscan；
+  7 行表格头固定在滚动区外，用同一份 `CONNECTION_GRID` 列模板与行对齐。
+- 交互：整行点击开右侧详情抽屉（链路 chips、来源/目标、规则、进程路径、持续时长）；
+  每行 X 关闭单条，「全部断开」走二次确认 Dialog；页脚常驻实时状态、条数、累计流量与当前速率。
+- 移动端：隐藏节点 / 规则 / 流量列，节点与下行流量并进副行；工具栏拆成「搜索」「类型」「排序 + 断开」三行，不压输入框。
 
 ### 连接与安全
 
