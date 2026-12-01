@@ -1,23 +1,95 @@
 {
   "nodes": [
-    { "name": "🇭🇰 香港 01 | IPLC 1x", "type": "Shadowsocks", "delay": 92 },
-    { "name": "🇭🇰 香港 02 | IPLC 1x", "type": "Shadowsocks", "delay": 128 },
-    { "name": "🇭🇰 香港 03 | BGP", "type": "Trojan", "delay": 156 },
-    { "name": "🇭🇰 香港 04 | CN2", "type": "Hysteria2", "delay": 187 },
-    { "name": "🇹🇼 台北 01 | Hinet", "type": "Trojan", "delay": 214 },
-    { "name": "🇯🇵 东京 01 | IEPL 1.5x", "type": "VMess", "delay": 268 },
-    { "name": "🇯🇵 东京 02 | IEPL 1.5x", "type": "VMess", "delay": 312 },
-    { "name": "🇯🇵 大阪 01 | BGP", "type": "Shadowsocks", "delay": 355 },
-    { "name": "🇸🇬 新加坡 01 | IPLC", "type": "Trojan", "delay": 402 },
-    { "name": "🇸🇬 新加坡 02 | BGP", "type": "Shadowsocks", "delay": 466 },
-    { "name": "🇺🇸 洛杉矶 01 | CN2 GIA", "type": "VMess", "delay": 512 },
-    { "name": "🇺🇸 洛杉矶 02 | CN2 GIA", "type": "VMess", "delay": 588 },
-    { "name": "🇺🇸 圣何塞 01 | BGP", "type": "Trojan", "delay": 640 },
-    { "name": "🇰🇷 首尔 01 | KT", "type": "Shadowsocks", "delay": 720 },
-    { "name": "🇬🇧 伦敦 01 | BGP", "type": "Hysteria2", "delay": 0 },
-    { "name": "🇩🇪 法兰克福 01 | BGP", "type": "Hysteria2", "delay": 0 },
-    { "name": "🇦🇺 悉尼 01 | BGP", "type": "Shadowsocks", "delay": 180 },
-    { "name": "🇨🇳 回国专线", "type": "Shadowsocks", "delay": 240 }
+    {
+      "name": "🇭🇰 香港 01 | IPLC 1x",
+      "type": "Shadowsocks",
+      "delay": 92
+    },
+    {
+      "name": "🇭🇰 香港 02 | IPLC 1x",
+      "type": "Shadowsocks",
+      "delay": 128
+    },
+    {
+      "name": "🇭🇰 香港 03 | BGP",
+      "type": "Trojan",
+      "delay": 156
+    },
+    {
+      "name": "🇭🇰 香港 04 | CN2",
+      "type": "Hysteria2",
+      "delay": 187
+    },
+    {
+      "name": "🇹🇼 台北 01 | Hinet",
+      "type": "Trojan",
+      "delay": 214
+    },
+    {
+      "name": "🇯🇵 东京 01 | IEPL 1.5x",
+      "type": "VMess",
+      "delay": 268
+    },
+    {
+      "name": "🇯🇵 东京 02 | IEPL 1.5x",
+      "type": "VMess",
+      "delay": 312
+    },
+    {
+      "name": "🇯🇵 大阪 01 | BGP",
+      "type": "Shadowsocks",
+      "delay": 355
+    },
+    {
+      "name": "🇸🇬 新加坡 01 | IPLC",
+      "type": "Trojan",
+      "delay": 402
+    },
+    {
+      "name": "🇸🇬 新加坡 02 | BGP",
+      "type": "Shadowsocks",
+      "delay": 466
+    },
+    {
+      "name": "🇺🇸 洛杉矶 01 | CN2 GIA",
+      "type": "VMess",
+      "delay": 512
+    },
+    {
+      "name": "🇺🇸 洛杉矶 02 | CN2 GIA",
+      "type": "VMess",
+      "delay": 588
+    },
+    {
+      "name": "🇺🇸 圣何塞 01 | BGP",
+      "type": "Trojan",
+      "delay": 640
+    },
+    {
+      "name": "🇰🇷 首尔 01 | KT",
+      "type": "Shadowsocks",
+      "delay": 720
+    },
+    {
+      "name": "🇬🇧 伦敦 01 | BGP",
+      "type": "Hysteria2",
+      "delay": 0
+    },
+    {
+      "name": "🇩🇪 法兰克福 01 | BGP",
+      "type": "Hysteria2",
+      "delay": 0
+    },
+    {
+      "name": "🇦🇺 悉尼 01 | BGP",
+      "type": "Shadowsocks",
+      "delay": 180
+    },
+    {
+      "name": "🇨🇳 回国专线",
+      "type": "Shadowsocks",
+      "delay": 240
+    }
   ],
   "groups": [
     {
@@ -135,13 +207,516 @@
     }
   },
   "rules": [
-    { "type": "DomainSuffix", "payload": "openai.com", "proxy": "🚀 节点选择", "size": -1 },
-    { "type": "DomainSuffix", "payload": "telegram.org", "proxy": "📲 电报消息", "size": -1 },
-    { "type": "GeoSite", "payload": "netflix", "proxy": "🌍 国外媒体", "size": -1 },
-    { "type": "GeoSite", "payload": "apple", "proxy": "🍎 苹果服务", "size": -1 },
-    { "type": "GeoSite", "payload": "category-ads-all", "proxy": "🛑 广告拦截", "size": -1 },
-    { "type": "GeoIP", "payload": "CN", "proxy": "🎯 全球直连", "size": -1 },
-    { "type": "Match", "payload": "", "proxy": "🐟 漏网之鱼", "size": -1 }
+    {
+      "type": "DomainSuffix",
+      "payload": "google.com",
+      "proxy": "🚀 节点选择",
+      "size": -1
+    },
+    {
+      "type": "DomainSuffix",
+      "payload": "googleapis.com",
+      "proxy": "🚀 节点选择",
+      "size": -1
+    },
+    {
+      "type": "DomainSuffix",
+      "payload": "gstatic.com",
+      "proxy": "🚀 节点选择",
+      "size": -1
+    },
+    {
+      "type": "DomainSuffix",
+      "payload": "youtube.com",
+      "proxy": "🚀 节点选择",
+      "size": -1
+    },
+    {
+      "type": "DomainSuffix",
+      "payload": "ytimg.com",
+      "proxy": "🚀 节点选择",
+      "size": -1
+    },
+    {
+      "type": "DomainSuffix",
+      "payload": "googlevideo.com",
+      "proxy": "🚀 节点选择",
+      "size": -1
+    },
+    {
+      "type": "DomainSuffix",
+      "payload": "github.com",
+      "proxy": "🚀 节点选择",
+      "size": -1
+    },
+    {
+      "type": "DomainSuffix",
+      "payload": "githubusercontent.com",
+      "proxy": "🚀 节点选择",
+      "size": -1
+    },
+    {
+      "type": "DomainSuffix",
+      "payload": "githubassets.com",
+      "proxy": "🚀 节点选择",
+      "size": -1
+    },
+    {
+      "type": "DomainSuffix",
+      "payload": "npmjs.org",
+      "proxy": "🚀 节点选择",
+      "size": -1
+    },
+    {
+      "type": "DomainSuffix",
+      "payload": "npmjs.com",
+      "proxy": "🚀 节点选择",
+      "size": -1
+    },
+    {
+      "type": "DomainSuffix",
+      "payload": "openai.com",
+      "proxy": "🚀 节点选择",
+      "size": -1
+    },
+    {
+      "type": "DomainSuffix",
+      "payload": "chatgpt.com",
+      "proxy": "🚀 节点选择",
+      "size": -1
+    },
+    {
+      "type": "DomainSuffix",
+      "payload": "anthropic.com",
+      "proxy": "🚀 节点选择",
+      "size": -1
+    },
+    {
+      "type": "DomainSuffix",
+      "payload": "claude.ai",
+      "proxy": "🚀 节点选择",
+      "size": -1
+    },
+    {
+      "type": "DomainSuffix",
+      "payload": "telegram.org",
+      "proxy": "🚀 节点选择",
+      "size": -1
+    },
+    {
+      "type": "DomainSuffix",
+      "payload": "t.me",
+      "proxy": "🚀 节点选择",
+      "size": -1
+    },
+    {
+      "type": "DomainSuffix",
+      "payload": "telesco.pe",
+      "proxy": "🚀 节点选择",
+      "size": -1
+    },
+    {
+      "type": "DomainSuffix",
+      "payload": "netflix.com",
+      "proxy": "🚀 节点选择",
+      "size": -1
+    },
+    {
+      "type": "DomainSuffix",
+      "payload": "nflxvideo.net",
+      "proxy": "🚀 节点选择",
+      "size": -1
+    },
+    {
+      "type": "DomainSuffix",
+      "payload": "nflxso.net",
+      "proxy": "🚀 节点选择",
+      "size": -1
+    },
+    {
+      "type": "DomainSuffix",
+      "payload": "disneyplus.com",
+      "proxy": "🚀 节点选择",
+      "size": -1
+    },
+    {
+      "type": "DomainSuffix",
+      "payload": "hbomax.com",
+      "proxy": "🚀 节点选择",
+      "size": -1
+    },
+    {
+      "type": "DomainSuffix",
+      "payload": "primevideo.com",
+      "proxy": "🚀 节点选择",
+      "size": -1
+    },
+    {
+      "type": "DomainSuffix",
+      "payload": "spotify.com",
+      "proxy": "🚀 节点选择",
+      "size": -1
+    },
+    {
+      "type": "DomainSuffix",
+      "payload": "scdn.co",
+      "proxy": "🚀 节点选择",
+      "size": -1
+    },
+    {
+      "type": "DomainSuffix",
+      "payload": "music.163.com",
+      "proxy": "🚀 节点选择",
+      "size": -1
+    },
+    {
+      "type": "DomainSuffix",
+      "payload": "apple.com",
+      "proxy": "🚀 节点选择",
+      "size": -1
+    },
+    {
+      "type": "DomainSuffix",
+      "payload": "icloud.com",
+      "proxy": "🚀 节点选择",
+      "size": -1
+    },
+    {
+      "type": "DomainSuffix",
+      "payload": "mzstatic.com",
+      "proxy": "🚀 节点选择",
+      "size": -1
+    },
+    {
+      "type": "DomainSuffix",
+      "payload": "cdn-apple.com",
+      "proxy": "🚀 节点选择",
+      "size": -1
+    },
+    {
+      "type": "DomainSuffix",
+      "payload": "twitter.com",
+      "proxy": "🚀 节点选择",
+      "size": -1
+    },
+    {
+      "type": "DomainSuffix",
+      "payload": "x.com",
+      "proxy": "🚀 节点选择",
+      "size": -1
+    },
+    {
+      "type": "DomainSuffix",
+      "payload": "twimg.com",
+      "proxy": "🚀 节点选择",
+      "size": -1
+    },
+    {
+      "type": "DomainSuffix",
+      "payload": "facebook.com",
+      "proxy": "🚀 节点选择",
+      "size": -1
+    },
+    {
+      "type": "DomainSuffix",
+      "payload": "fbcdn.net",
+      "proxy": "🚀 节点选择",
+      "size": -1
+    },
+    {
+      "type": "DomainSuffix",
+      "payload": "instagram.com",
+      "proxy": "🚀 节点选择",
+      "size": -1
+    },
+    {
+      "type": "DomainSuffix",
+      "payload": "cdninstagram.com",
+      "proxy": "🚀 节点选择",
+      "size": -1
+    },
+    {
+      "type": "DomainSuffix",
+      "payload": "discord.com",
+      "proxy": "🚀 节点选择",
+      "size": -1
+    },
+    {
+      "type": "DomainSuffix",
+      "payload": "discordapp.com",
+      "proxy": "🚀 节点选择",
+      "size": -1
+    },
+    {
+      "type": "DomainSuffix",
+      "payload": "discord.gg",
+      "proxy": "🚀 节点选择",
+      "size": -1
+    },
+    {
+      "type": "DomainSuffix",
+      "payload": "figma.com",
+      "proxy": "🚀 节点选择",
+      "size": -1
+    },
+    {
+      "type": "DomainSuffix",
+      "payload": "notion.so",
+      "proxy": "🚀 节点选择",
+      "size": -1
+    },
+    {
+      "type": "DomainSuffix",
+      "payload": "slack.com",
+      "proxy": "🚀 节点选择",
+      "size": -1
+    },
+    {
+      "type": "DomainSuffix",
+      "payload": "slack-edge.com",
+      "proxy": "🚀 节点选择",
+      "size": -1
+    },
+    {
+      "type": "DomainSuffix",
+      "payload": "dropbox.com",
+      "proxy": "🚀 节点选择",
+      "size": -1
+    },
+    {
+      "type": "DomainSuffix",
+      "payload": "1password.com",
+      "proxy": "🚀 节点选择",
+      "size": -1
+    },
+    {
+      "type": "DomainSuffix",
+      "payload": "lastpass.com",
+      "proxy": "🚀 节点选择",
+      "size": -1
+    },
+    {
+      "type": "DomainSuffix",
+      "payload": "adservice.google.com",
+      "proxy": "🛑 广告拦截",
+      "size": -1
+    },
+    {
+      "type": "DomainSuffix",
+      "payload": "doubleclick.net",
+      "proxy": "🛑 广告拦截",
+      "size": -1
+    },
+    {
+      "type": "DomainSuffix",
+      "payload": "googlesyndication.com",
+      "proxy": "🛑 广告拦截",
+      "size": -1
+    },
+    {
+      "type": "DomainSuffix",
+      "payload": "googleadservices.com",
+      "proxy": "🛑 广告拦截",
+      "size": -1
+    },
+    {
+      "type": "DomainSuffix",
+      "payload": "scorecardresearch.com",
+      "proxy": "🛑 广告拦截",
+      "size": -1
+    },
+    {
+      "type": "DomainSuffix",
+      "payload": "app-measurement.com",
+      "proxy": "🚀 节点选择",
+      "size": -1
+    },
+    {
+      "type": "DomainSuffix",
+      "payload": "crashlytics.com",
+      "proxy": "🛑 广告拦截",
+      "size": -1
+    },
+    {
+      "type": "DomainSuffix",
+      "payload": "sentry.io",
+      "proxy": "🛑 广告拦截",
+      "size": -1
+    },
+    {
+      "type": "GeoSite",
+      "payload": "netflix",
+      "proxy": "🌍 国外媒体",
+      "size": -1
+    },
+    {
+      "type": "GeoSite",
+      "payload": "disney",
+      "proxy": "🌍 国外媒体",
+      "size": -1
+    },
+    {
+      "type": "GeoSite",
+      "payload": "primevideo",
+      "proxy": "🌍 国外媒体",
+      "size": -1
+    },
+    {
+      "type": "GeoSite",
+      "payload": "youtube",
+      "proxy": "🌍 国外媒体",
+      "size": -1
+    },
+    {
+      "type": "GeoSite",
+      "payload": "spotify",
+      "proxy": "🌍 国外媒体",
+      "size": -1
+    },
+    {
+      "type": "GeoSite",
+      "payload": "apple",
+      "proxy": "🌍 国外媒体",
+      "size": -1
+    },
+    {
+      "type": "GeoSite",
+      "payload": "icloud",
+      "proxy": "🌍 国外媒体",
+      "size": -1
+    },
+    {
+      "type": "GeoSite",
+      "payload": "microsoft",
+      "proxy": "🌍 国外媒体",
+      "size": -1
+    },
+    {
+      "type": "GeoSite",
+      "payload": "github",
+      "proxy": "🌍 国外媒体",
+      "size": -1
+    },
+    {
+      "type": "GeoSite",
+      "payload": "telegram",
+      "proxy": "🌍 国外媒体",
+      "size": -1
+    },
+    {
+      "type": "GeoSite",
+      "payload": "twitter",
+      "proxy": "🌍 国外媒体",
+      "size": -1
+    },
+    {
+      "type": "GeoSite",
+      "payload": "facebook",
+      "proxy": "🌍 国外媒体",
+      "size": -1
+    },
+    {
+      "type": "GeoSite",
+      "payload": "instagram",
+      "proxy": "🌍 国外媒体",
+      "size": -1
+    },
+    {
+      "type": "GeoSite",
+      "payload": "google",
+      "proxy": "🌍 国外媒体",
+      "size": -1
+    },
+    {
+      "type": "GeoSite",
+      "payload": "category-ads-all",
+      "proxy": "🛑 广告拦截",
+      "size": -1
+    },
+    {
+      "type": "GeoSite",
+      "payload": "category-porn",
+      "proxy": "🛑 广告拦截",
+      "size": -1
+    },
+    {
+      "type": "GeoSite",
+      "payload": "geolocation-!cn",
+      "proxy": "🎯 全球直连",
+      "size": -1
+    },
+    {
+      "type": "GeoSite",
+      "payload": "cn",
+      "proxy": "🎯 全球直连",
+      "size": -1
+    },
+    {
+      "type": "IPCIDR",
+      "payload": "10.0.0.0/8",
+      "proxy": "DIRECT",
+      "size": -1
+    },
+    {
+      "type": "IPCIDR",
+      "payload": "172.16.0.0/12",
+      "proxy": "DIRECT",
+      "size": -1
+    },
+    {
+      "type": "IPCIDR",
+      "payload": "192.168.0.0/16",
+      "proxy": "DIRECT",
+      "size": -1
+    },
+    {
+      "type": "IPCIDR",
+      "payload": "127.0.0.0/8",
+      "proxy": "DIRECT",
+      "size": -1
+    },
+    {
+      "type": "GeoIP",
+      "payload": "CN",
+      "proxy": "🎯 全球直连",
+      "size": -1
+    },
+    {
+      "type": "GeoIP",
+      "payload": "LAN",
+      "proxy": "DIRECT",
+      "size": -1
+    },
+    {
+      "type": "ProcessName",
+      "payload": "Telegram",
+      "proxy": "📲 电报消息",
+      "size": -1
+    },
+    {
+      "type": "ProcessName",
+      "payload": "Spotify",
+      "proxy": "🚀 节点选择",
+      "size": -1
+    },
+    {
+      "type": "ProcessPath",
+      "payload": "/Applications/Xcode.app/Contents/MacOS/Xcode",
+      "proxy": "DIRECT",
+      "size": -1
+    },
+    {
+      "type": "RuleSet",
+      "payload": "geosite",
+      "proxy": "🚀 节点选择",
+      "size": 218704
+    },
+    {
+      "type": "Match",
+      "payload": "",
+      "proxy": "🐟 漏网之鱼",
+      "size": -1
+    }
   ],
   "proxyProvider": {
     "name": "机场订阅",
