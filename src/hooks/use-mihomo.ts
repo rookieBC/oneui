@@ -299,3 +299,43 @@ export function useCloseAllConnections() {
     },
   })
 }
+
+export function useUpdateProxyProvider() {
+  const client = useMihomoClient()
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: (name: string) => client.updateProxyProvider(name),
+    onSuccess: () => {
+      // A provider update replaces its node list, so proxies and delays both go stale.
+      void queryClient.invalidateQueries({ queryKey: mihomoKeys.proxyProviders(client.baseUrl) })
+      void queryClient.invalidateQueries({ queryKey: mihomoKeys.proxies(client.baseUrl) })
+    },
+  })
+}
+
+export function useHealthCheckProxyProvider() {
+  const client = useMihomoClient()
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: (name: string) => client.healthCheckProxyProvider(name),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: mihomoKeys.proxyProviders(client.baseUrl) })
+      void queryClient.invalidateQueries({ queryKey: mihomoKeys.proxies(client.baseUrl) })
+    },
+  })
+}
+
+export function useUpdateRuleProvider() {
+  const client = useMihomoClient()
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: (name: string) => client.updateRuleProvider(name),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: mihomoKeys.ruleProviders(client.baseUrl) })
+      void queryClient.invalidateQueries({ queryKey: mihomoKeys.rules(client.baseUrl) })
+    },
+  })
+}

@@ -14,6 +14,8 @@ interface DemoState {
   proxies: Record<string, Proxy>
   configs: ConfigSummary
   baseDelays: Map<string, number>
+  proxyProviderUpdatedAt: number
+  ruleProviderUpdatedAt: number
 }
 
 let state: DemoState | null = null
@@ -53,6 +55,8 @@ function buildState(): DemoState {
     proxies,
     configs: { ...(DEMO_CONFIGS as ConfigSummary) },
     baseDelays,
+    proxyProviderUpdatedAt: Date.now() - 3_600_000,
+    ruleProviderUpdatedAt: Date.now() - 7_200_000,
   }
 }
 
@@ -180,7 +184,7 @@ export async function demoFetch(input: RequestInfo | URL, init?: RequestInit): P
         [DEMO_PROXY_PROVIDER.name]: {
           ...DEMO_PROXY_PROVIDER,
           proxies: DEMO_NODES.map((node) => current.proxies[node.name]),
-          updatedAt: new Date(Date.now() - 3_600_000).toISOString(),
+          updatedAt: new Date(current.proxyProviderUpdatedAt).toISOString(),
           subscriptionInfo: {
             Upload: DEMO_PROXY_PROVIDER.upload,
             Download: DEMO_PROXY_PROVIDER.download,
@@ -191,17 +195,35 @@ export async function demoFetch(input: RequestInfo | URL, init?: RequestInit): P
       },
     })
   }
-  if (pathname.startsWith('/providers/proxies/')) return noContent()
+
+  const healthMatch = pathname.match(/^\/providers\/proxies\/(.+?)\/healthcheck$/)
+  if (healthMatch && method === 'GET') {
+    const delays: Record<string, number> = {}
+    for (const node of DEMO_NODES) {
+      delays[node.name] = testNode(current, node.name)
+    }
+    return json(delays)
+  }
+  if (pathname.startsWith('/providers/proxies/') && method === 'PUT') {
+    // Simulate a subscription pull: refresh every node's latency and the timestamp.
+    for (const node of DEMO_NODES) testNode(current, node.name)
+    current.proxyProviderUpdatedAt = Date.now()
+    return noContent()
+  }
 
   if (pathname === '/providers/rules') {
     return json({
       providers: {
         [DEMO_RULE_PROVIDER.name]: {
           ...DEMO_RULE_PROVIDER,
-          updatedAt: new Date(Date.now() - 7_200_000).toISOString(),
+          updatedAt: new Date(current.ruleProviderUpdatedAt).toISOString(),
         },
       },
     })
+  }
+  if (pathname.startsWith('/providers/rules/') && method === 'PUT') {
+    current.ruleProviderUpdatedAt = Date.now()
+    return noContent()
   }
   if (pathname.startsWith('/providers/rules/')) return noContent()
 

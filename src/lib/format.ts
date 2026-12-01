@@ -68,3 +68,22 @@ export function formatTime(iso: string): string {
   const date = new Date(iso)
   return Number.isNaN(date.getTime()) ? '—' : timeFormatter.format(date)
 }
+
+const RELATIVE_STEPS: { limit: number; div: number; unit: string }[] = [
+  { limit: 60, div: 1, unit: '秒' },
+  { limit: 3600, div: 60, unit: '分' },
+  { limit: 86_400, div: 3600, unit: '小时' },
+  { limit: 2_592_000, div: 86_400, unit: '天' },
+]
+
+/** `3 分钟前` / `2 天前`；超过一个月直接给日期。 */
+export function formatRelative(iso: string, now = Date.now()): string {
+  const time = new Date(iso).getTime()
+  if (Number.isNaN(time)) return '—'
+  const seconds = Math.max(0, Math.round((now - time) / 1000))
+  if (seconds < 10) return '刚刚'
+  for (const step of RELATIVE_STEPS) {
+    if (seconds < step.limit) return `${Math.floor(seconds / step.div)} ${step.unit}前`
+  }
+  return formatDateTime(iso)
+}
