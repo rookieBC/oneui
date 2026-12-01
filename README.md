@@ -2,6 +2,8 @@
 
 一个快、美、易用的 [mihomo](https://wiki.metacubex.one/)（Clash Meta）Web 控制台。
 
+**在线预览**：[rookiebc.github.io/oneui](https://rookiebc.github.io/oneui/?demo)（GitHub Pages，默认走演示数据）。
+
 OneUI 直接连接 mihomo 的 `external-controller`，不需要额外后端；构建产物可以放进 `external-ui`，也可以部署到任意静态托管。
 
 ![概览](docs/assets/dashboard-dark.png)
