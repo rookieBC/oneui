@@ -11,6 +11,7 @@ import {
   useSetMode,
   useSetTun,
 } from '@/hooks/use-mihomo'
+import { copyText } from '@/lib/clipboard'
 import { cn } from '@/lib/cn'
 import { describeError } from '@/lib/mihomo/client'
 import type { ProxyMode } from '@/lib/mihomo/types'
@@ -37,13 +38,10 @@ function PortTile({ label, port }: { label: string; port: number }) {
   const [copied, setCopied] = useState(false)
 
   const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(String(port))
-      setCopied(true)
-      window.setTimeout(() => setCopied(false), 1200)
-    } catch {
-      // Clipboard is unavailable outside secure contexts; keep the value visible.
-    }
+    const ok = await copyText(String(port))
+    if (!ok) return
+    setCopied(true)
+    window.setTimeout(() => setCopied(false), 1200)
   }
 
   return (

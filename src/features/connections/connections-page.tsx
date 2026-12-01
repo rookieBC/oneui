@@ -1,5 +1,5 @@
 import { CircleSlash, RefreshCw, Search, Unplug, X } from 'lucide-react'
-import { useDeferredValue, useEffect, useMemo, useState } from 'react'
+import { useDeferredValue, useMemo, useState } from 'react'
 
 import { ConnectPrompt } from '@/components/connect-prompt'
 import { EmptyState } from '@/components/empty-state'
@@ -23,6 +23,7 @@ import {
   useIsOnline,
 } from '@/hooks/use-mihomo'
 import { useConnectionsStream, useTrafficStream } from '@/hooks/use-mihomo-streams'
+import { useNow } from '@/hooks/use-now'
 import { cn } from '@/lib/cn'
 import { formatBytes, formatSpeed } from '@/lib/format'
 import type { Connection } from '@/lib/mihomo/types'
@@ -37,7 +38,7 @@ import {
   type NetworkFilter,
   sumConnections,
 } from './connection-utils'
-import { VirtualList } from './virtual-list'
+import { VirtualList } from '@/components/virtual-list'
 
 const ROW_HEIGHT = 60
 
@@ -46,16 +47,6 @@ const NETWORK_OPTIONS: { value: NetworkFilter; label: string }[] = [
   { value: 'tcp', label: 'TCP' },
   { value: 'udp', label: 'UDP' },
 ]
-
-/** Re-render once a second so the「已持续」column keeps counting. */
-function useNow(intervalMs = 1000): number {
-  const [now, setNow] = useState(() => Date.now())
-  useEffect(() => {
-    const timer = setInterval(() => setNow(Date.now()), intervalMs)
-    return () => clearInterval(timer)
-  }, [intervalMs])
-  return now
-}
 
 export default function ConnectionsPage() {
   const online = useIsOnline()
