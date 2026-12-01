@@ -50,6 +50,9 @@ for (const group of GROUPS) {
 
 const configs = { ...fixtures.configs }
 
+let proxyProviderUpdatedAt = Date.now() - 3_600_000
+let ruleProviderUpdatedAt = Date.now() - 7_200_000
+
 const RULES = fixtures.rules
 
 const HOSTS = [
@@ -210,7 +213,7 @@ function handleApi(request, response) {
           type: fixtures.proxyProvider.type,
           vehicleType: fixtures.proxyProvider.vehicleType,
           proxies: NODES.map(({ name }) => PROXIES[name]),
-          updatedAt: new Date(Date.now() - 3_600_000).toISOString(),
+          updatedAt: new Date(proxyProviderUpdatedAt).toISOString(),
           subscriptionInfo: {
             Upload: fixtures.proxyProvider.upload,
             Download: fixtures.proxyProvider.download,
@@ -228,11 +231,51 @@ function handleApi(request, response) {
       providers: {
         [fixtures.ruleProvider.name]: {
           ...fixtures.ruleProvider,
-          updatedAt: new Date(Date.now() - 7_200_000).toISOString(),
+          updatedAt: new Date(ruleProviderUpdatedAt).toISOString(),
         },
       },
     })
   }
+  const healthMatch = pathname.match(/^\/providers\/proxies\/(.+?)\/healthcheck$/)
+  if (healthMatch) {
+    const delays = {}
+    for (const node of NODES) {
+      const base = node.delay
+      const delay = base === 0 ? 0 : Math.max(30, base + jitter())
+      delays[node.name] = delay
+      const proxy = PROXIES[node.name]
+      if (proxy) {
+        proxy.history = [
+          ...(proxy.history ?? []).slice(-9),
+          { time: new Date().toISOString(), delay },
+        ]
+      }
+    }
+    return sendJson(response, delays)
+  }
+
+  const proxyProviderMatch = pathname.match(/^\/providers\/proxies\/(.+)$/)
+  if (proxyProviderMatch && request.method === 'PUT') {
+    // 模拟订阅拉取：节点延迟刷新 + updatedAt 前移
+    for (const node of NODES) {
+      const proxy = PROXIES[node.name]
+      if (!proxy) continue
+      const delay = node.delay === 0 ? 0 : Math.max(30, node.delay + jitter())
+      proxy.history = [
+        ...(proxy.history ?? []).slice(-9),
+        { time: new Date().toISOString(), delay },
+      ]
+    }
+    proxyProviderUpdatedAt = Date.now()
+    return sendJson(response, null, 204)
+  }
+
+  const ruleProviderMatch = pathname.match(/^\/providers\/rules\/(.+)$/)
+  if (ruleProviderMatch && request.method === 'PUT') {
+    ruleProviderUpdatedAt = Date.now()
+    return sendJson(response, null, 204)
+  }
+
   if (pathname === '/rules') return sendJson(response, { rules: RULES })
   if (pathname === '/connections' && request.method === 'GET') {
     return sendJson(response, {
