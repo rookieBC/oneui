@@ -14,21 +14,27 @@ const LogsPage = lazy(() => import('@/features/logs/logs-page'))
 const ConfigPage = lazy(() => import('@/features/config/config-page'))
 const SettingsPage = lazy(() => import('@/features/settings/settings-page'))
 
-export const router = createBrowserRouter([
-  {
-    path: '/',
-    element: <AppShell />,
-    errorElement: <RouteErrorPage />,
-    children: [
-      { index: true, element: <DashboardPage /> },
-      { path: 'proxies', element: <ProxiesPage /> },
-      { path: 'providers', element: <ProvidersPage /> },
-      { path: 'connections', element: <ConnectionsPage /> },
-      { path: 'rules', element: <RulesPage /> },
-      { path: 'logs', element: <LogsPage /> },
-      { path: 'config', element: <ConfigPage /> },
-      { path: 'settings', element: <SettingsPage /> },
-      { path: '*', element: <NotFoundPage /> },
-    ],
-  },
-])
+/** 部署到子路径（如 GitHub Pages 的 /oneui/）时，路由要跟着 base 走。 */
+const basename = import.meta.env.BASE_URL.replace(/\/$/, '') || undefined
+
+export const router = createBrowserRouter(
+  [
+    {
+      path: '/',
+      element: <AppShell />,
+      errorElement: <RouteErrorPage />,
+      children: [
+        { index: true, element: <DashboardPage /> },
+        { path: 'proxies', element: <ProxiesPage /> },
+        { path: 'providers', element: <ProvidersPage /> },
+        { path: 'connections', element: <ConnectionsPage /> },
+        { path: 'rules', element: <RulesPage /> },
+        { path: 'logs', element: <LogsPage /> },
+        { path: 'config', element: <ConfigPage /> },
+        { path: 'settings', element: <SettingsPage /> },
+        { path: '*', element: <NotFoundPage /> },
+      ],
+    },
+  ],
+  { basename },
+)

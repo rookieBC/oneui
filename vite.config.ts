@@ -6,6 +6,8 @@ import { defineConfig } from 'vite'
 
 // https://vite.dev/config/
 export default defineConfig({
+  // 子路径部署（GitHub Pages 的 /oneui/）用 BASE_PATH 覆盖，本地与 mihomo external-ui 保持根路径
+  base: process.env.BASE_PATH ?? '/',
   plugins: [react(), tailwindcss()],
   resolve: {
     alias: {
