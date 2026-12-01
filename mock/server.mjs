@@ -5,7 +5,7 @@
  *
  * Then connect OneUI to 127.0.0.1:9090 (empty secret). It implements the subset
  * of the API used by the UI: version, configs, proxies, rules, providers,
- * connections plus the /traffic and /memory WebSocket streams.
+ * connections plus the /traffic, /memory, /connections and /logs WebSocket streams.
  */
 import { createHash } from 'node:crypto'
 import { createServer } from 'node:http'
@@ -52,25 +52,111 @@ const configs = { ...fixtures.configs }
 
 const RULES = fixtures.rules
 
-const connections = Array.from({ length: 42 }, (_, index) => ({
-  id: `mock-${index}`,
-  metadata: {
-    network: index % 3 === 0 ? 'udp' : 'tcp',
-    type: 'HTTP',
-    sourceIP: '127.0.0.1',
-    destinationIP: '104.16.132.229',
-    sourcePort: String(51000 + index),
-    destinationPort: '443',
-    host: `service-${index}.example.com`,
-    processPath: '/Applications/Browser.app/Contents/MacOS/Browser',
-  },
-  upload: index * 1024,
-  download: index * 4096,
-  start: new Date(Date.now() - index * 60_000).toISOString(),
-  chains: ['🇭🇰 香港 01 | IPLC 1x', '🚀 节点选择'],
-  rule: 'GeoSite',
-  rulePayload: 'netflix',
-}))
+const HOSTS = [
+  'api.github.com',
+  'github.githubassets.com',
+  'www.youtube.com',
+  'netflix.com',
+  'cdn.jsdelivr.net',
+  'registry.npmjs.org',
+  'api.telegram.org',
+  'clients4.google.com',
+  'fonts.gstatic.com',
+  'www.figma.com',
+  'gateway.discord.gg',
+  'api.openai.com',
+  'www.notion.so',
+]
+
+const PROCESSES = [
+  '/Applications/Safari.app/Contents/MacOS/Safari',
+  '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
+  '/Applications/Visual Studio Code.app/Contents/MacOS/Electron',
+  '/Applications/Spotify.app/Contents/MacOS/Spotify',
+  '/usr/local/bin/curl',
+  '/opt/homebrew/bin/git',
+]
+
+const RULE_RULES = [
+  { match: /github/, rule: 'GeoSite', payload: 'github' },
+  { match: /youtube|ytimg/, rule: 'GeoSite', payload: 'youtube' },
+  { match: /netflix|nflx/, rule: 'GeoSite', payload: 'netflix' },
+  { match: /npmjs/, rule: 'DomainSuffix', payload: 'npmjs.org' },
+  { match: /telegram/, rule: 'DomainKeyword', payload: 'telegram' },
+  { match: /discord/, rule: 'DomainSuffix', payload: 'discord.gg' },
+  { match: /openai/, rule: 'GeoSite', payload: 'openai' },
+  { match: /figma|notion|gstatic/, rule: 'GeoSite', payload: 'google' },
+]
+
+function ruleForHost(host) {
+  const hit = RULE_RULES.find((entry) => entry.match.test(host))
+  return hit ?? { rule: 'Match', payload: '' }
+}
+
+const NODE_CHAINS = [
+  ['🇭🇰 香港 01 | IPLC 1x', '🚀 节点选择'],
+  ['🇸🇬 新加坡 01 | IPLC', '🚀 节点选择'],
+  ['🇦🇺 悉尼 01 | IPLC', '🚀 节点选择'],
+]
+
+function chainFor(host) {
+  if (/sentry|twimg/.test(host) && Math.random() < 0.7) return ['REJECT']
+  if (Math.random() < 0.12) return ['DIRECT']
+  return pick(NODE_CHAINS)
+}
+
+const pick = (items) => items[Math.floor(Math.random() * items.length)]
+
+let connectionSeq = 0
+let downloadTotal = 184_000_000
+let uploadTotal = 32_000_000
+
+function createConnection(ageMs = 0) {
+  connectionSeq += 1
+  const host = pick(HOSTS)
+  const chains = chainFor(host)
+  const blocked = chains[0] === 'REJECT'
+  const rule = ruleForHost(host)
+  return {
+    id: `mock-${connectionSeq}`,
+    metadata: {
+      network: pick(['tcp', 'tcp', 'tcp', 'udp']),
+      type: 'HTTP',
+      sourceIP: '127.0.0.1',
+      destinationIP: `104.16.${connectionSeq % 255}.${(connectionSeq * 7) % 255}`,
+      sourcePort: String(51000 + (connectionSeq % 4000)),
+      destinationPort: '443',
+      host,
+      processPath: pick(PROCESSES),
+      dnsMode: 'fake-ip',
+      inboundName: 'mixed',
+    },
+    upload: blocked ? 0 : Math.round(Math.random() * 200_000),
+    download: blocked ? 0 : Math.round(Math.random() * 5_000_000),
+    start: new Date(Date.now() - ageMs).toISOString(),
+    chains,
+    rule: rule.rule,
+    rulePayload: rule.payload,
+  }
+}
+
+let connections = Array.from({ length: 42 }, (_, index) => createConnection((index + 1) * 47_000))
+
+function tickConnections() {
+  const kept = []
+  for (const connection of connections) {
+    const age = Date.now() - new Date(connection.start).getTime()
+    const lifetime = connection.chains[0] === 'REJECT' ? 25_000 : 240_000
+    if (age > lifetime && Math.random() < 0.06) continue
+    const down = connection.download + Math.round(Math.random() * 180_000)
+    const up = connection.upload + Math.round(Math.random() * 12_000)
+    downloadTotal += down - connection.download
+    uploadTotal += up - connection.upload
+    kept.push({ ...connection, download: down, upload: up })
+  }
+  if (Math.random() < 0.55) kept.unshift(createConnection(0))
+  connections = kept.slice(0, 120)
+}
 
 const jitter = () => Math.floor(Math.random() * 60) - 20
 
@@ -150,13 +236,19 @@ function handleApi(request, response) {
   if (pathname === '/rules') return sendJson(response, { rules: RULES })
   if (pathname === '/connections' && request.method === 'GET') {
     return sendJson(response, {
-      downloadTotal: 18_874_368,
-      uploadTotal: 4_294_967,
+      downloadTotal,
+      uploadTotal,
       connections,
       memory: 12_582_912,
     })
   }
-  if (pathname.startsWith('/connections') && request.method === 'DELETE') {
+  if (pathname === '/connections' && request.method === 'DELETE') {
+    connections = []
+    return sendJson(response, null, 204)
+  }
+  if (pathname.startsWith('/connections/') && request.method === 'DELETE') {
+    const id = decodeURIComponent(pathname.slice('/connections/'.length))
+    connections = connections.filter((connection) => connection.id !== id)
     return sendJson(response, null, 204)
   }
 
@@ -239,6 +331,14 @@ server.on('upgrade', (request, socket) => {
       })
     } else if (pathname === '/memory') {
       sendWebSocketJson(socket, { inuse: 12_582_912 + tick * 1024 })
+    } else if (pathname === '/connections') {
+      tickConnections()
+      sendWebSocketJson(socket, {
+        downloadTotal,
+        uploadTotal,
+        connections,
+        memory: 12_582_912,
+      })
     } else if (pathname === '/logs') {
       sendWebSocketJson(socket, {
         type: 'info',
