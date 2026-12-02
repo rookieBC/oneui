@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 
 import { useMihomoClient } from '@/hooks/use-mihomo'
 import { useStream } from '@/hooks/use-stream'
@@ -7,8 +7,15 @@ import {
   demoConnectionsSnapshot,
   tickDemoConnections,
 } from '@/lib/demo/connections'
+import { randomLog, seedLogs } from '@/lib/demo/logs'
 import type { StreamStatus } from '@/lib/mihomo/stream'
-import type { ConnectionsSnapshot, MemorySample, TrafficSample } from '@/lib/mihomo/types'
+import type {
+  ConnectionsSnapshot,
+  LogEntry,
+  LogLevel,
+  MemorySample,
+  TrafficSample,
+} from '@/lib/mihomo/types'
 
 /** Number of seconds shown in the traffic chart. */
 export const TRAFFIC_WINDOW = 150
@@ -204,5 +211,73 @@ export function useConnectionsStream(enabled: boolean): ConnectionsStream {
   return {
     snapshot: states.get(client.baseUrl) ?? EMPTY_CONNECTIONS,
     status: simulated ? (enabled ? 'open' : 'closed') : streamStatus,
+  }
+}
+
+/** Log lines kept in memory; older ones are dropped so a busy kernel can't grow unbounded. */
+export const LOG_BUFFER = 500
+
+export interface TaggedLogEntry {
+  id: number
+  level: LogLevel
+  at: number
+  payload: string
+}
+
+export interface LogStream {
+  entries: TaggedLogEntry[]
+  status: StreamStatus
+  paused: boolean
+  setPaused: (paused: boolean) => void
+  clear: () => void
+}
+
+/**
+ * Live kernel log. Kept in a ref-backed ring buffer so a paused view keeps
+ * rendering a stable snapshot while the stream continues underneath.
+ */
+export function useLogStream(enabled: boolean): LogStream {
+  const client = useMihomoClient()
+  const simulated = client.kind === 'demo'
+  const [entries, setEntries] = useState<TaggedLogEntry[]>(() =>
+    simulated ? seedLogs().map((entry) => tag(entry, Math.random())) : [],
+  )
+  const [streamStatus, setStreamStatus] = useState<StreamStatus>('closed')
+  const [paused, setPaused] = useState(false)
+  const nextId = useRef(entries.length)
+
+  const push = useCallback((entry: LogEntry) => {
+    nextId.current += 1
+    const tagged = tag(entry, nextId.current)
+    setEntries((previous) => {
+      const next =
+        previous.length >= LOG_BUFFER ? previous.slice(previous.length - LOG_BUFFER + 1) : previous
+      return [...next, tagged]
+    })
+  }, [])
+
+  useStream<LogEntry>(enabled && !simulated ? client.logsUrl('debug') : null, push, setStreamStatus)
+
+  useEffect(() => {
+    if (!simulated || !enabled || paused) return
+    const timer = setInterval(() => push(randomLog()), 900)
+    return () => clearInterval(timer)
+  }, [simulated, enabled, paused, push])
+
+  return {
+    entries,
+    status: simulated ? (enabled ? 'open' : 'closed') : streamStatus,
+    paused,
+    setPaused,
+    clear: useCallback(() => setEntries([]), []),
+  }
+}
+
+function tag(entry: LogEntry, id: number): TaggedLogEntry {
+  return {
+    id,
+    level: entry.type,
+    at: entry.time ? new Date(entry.time).getTime() : Date.now(),
+    payload: entry.payload,
   }
 }
