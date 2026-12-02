@@ -4,7 +4,7 @@ import { useMemo } from 'react'
 import { DEFAULT_TEST_URL } from '@/lib/constants'
 import { getDemoClient } from '@/lib/demo/demo-client'
 import { MihomoClient, type MihomoClientOptions } from '@/lib/mihomo/client'
-import type { ConfigSummary, Proxy, ProxyMode } from '@/lib/mihomo/types'
+import type { ConfigSummary, Proxy, ProxyMode, ReloadConfigOptions } from '@/lib/mihomo/types'
 import { useDemoStore } from '@/stores/demo'
 import { useSettingsStore } from '@/stores/settings'
 
@@ -337,5 +337,38 @@ export function useUpdateRuleProvider() {
       void queryClient.invalidateQueries({ queryKey: mihomoKeys.ruleProviders(client.baseUrl) })
       void queryClient.invalidateQueries({ queryKey: mihomoKeys.rules(client.baseUrl) })
     },
+  })
+}
+
+export function useReloadConfig() {
+  const client = useMihomoClient()
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: (options: ReloadConfigOptions) => client.reloadConfig(options),
+    onSuccess: () => {
+      // A reload can change anything: mode, ports, proxies, rules.
+      void queryClient.invalidateQueries({ queryKey: mihomoKeys.all })
+    },
+  })
+}
+
+export function useRestartCore() {
+  const client = useMihomoClient()
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: () => client.restart(),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: mihomoKeys.all })
+    },
+  })
+}
+
+export function useUpgradeGeo() {
+  const client = useMihomoClient()
+
+  return useMutation({
+    mutationFn: () => client.upgradeGeo(),
   })
 }

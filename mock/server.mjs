@@ -295,6 +295,13 @@ function handleApi(request, response) {
     return sendJson(response, null, 204)
   }
 
+  if (pathname === '/restart' && request.method === 'POST') {
+    return sendJson(response, null, 204)
+  }
+  if (pathname === '/upgrade/geo' && request.method === 'POST') {
+    return sendJson(response, null, 204)
+  }
+
   const proxyMatch = pathname.match(/^\/proxies\/(.+)$/)
   if (proxyMatch && request.method === 'PUT') {
     const name = decodeURIComponent(proxyMatch[1])
