@@ -19,8 +19,10 @@ import {
   sortNodes,
 } from '@/features/proxies/proxy-utils'
 import { useConfigsQuery, useProxiesQuery, useSelectProxy } from '@/hooks/use-mihomo'
+import { aliasName } from '@/lib/aliases'
 import { cn } from '@/lib/cn'
 import type { Proxy } from '@/lib/mihomo/types'
+import { useAliasesStore } from '@/stores/aliases'
 
 import { primaryGroup, selectableGroups } from './egress'
 
@@ -38,6 +40,7 @@ export function QuickSwitchDialog({ open, onOpenChange }: QuickSwitchDialogProps
   const [query, setQuery] = useState('')
   const deferredQuery = useDeferredValue(query)
 
+  const aliases = useAliasesStore((state) => state.aliases)
   const proxies = proxiesQuery.data
   const groups = useMemo(() => selectableGroups(proxies), [proxies])
   const fallback = primaryGroup(proxies, configsQuery.data?.mode)
@@ -145,7 +148,7 @@ export function QuickSwitchDialog({ open, onOpenChange }: QuickSwitchDialogProps
                           selected ? 'font-medium text-primary' : 'text-foreground/85',
                         )}
                       >
-                        {node.name}
+                        {aliasName(aliases, node.name)}
                       </span>
                       <span
                         className={cn(

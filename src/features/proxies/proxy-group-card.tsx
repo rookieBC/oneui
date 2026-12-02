@@ -4,8 +4,10 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { Tooltip } from '@/components/ui/tooltip'
+import { aliasName } from '@/lib/aliases'
 import { cn } from '@/lib/cn'
 import type { Proxy } from '@/lib/mihomo/types'
+import { useAliasesStore } from '@/stores/aliases'
 
 import { ProxyNode } from './proxy-node'
 import { LATENCY_TEXT, groupMeta, lastDelay, latencyTone } from './proxy-utils'
@@ -33,6 +35,7 @@ export function ProxyGroupCard({
   onSelect,
   currentProxy,
 }: ProxyGroupCardProps) {
+  const aliases = useAliasesStore((state) => state.aliases)
   const meta = groupMeta(group.type)
   const Icon = meta.icon
   const currentDelay = lastDelay(currentProxy)
@@ -58,7 +61,9 @@ export function ProxyGroupCard({
           </div>
           <div className="mt-1 flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground">
             <span className="shrink-0">{meta.selectable ? '当前' : '自动'}</span>
-            <span className="truncate font-mono text-foreground/80">{group.now ?? '—'}</span>
+            <span className="truncate font-mono text-foreground/80">
+              {aliasName(aliases, group.now) ?? '—'}
+            </span>
             {currentDelay ? (
               <span className={cn('shrink-0 font-mono', LATENCY_TEXT[latencyTone(currentDelay)])}>
                 {currentDelay} ms

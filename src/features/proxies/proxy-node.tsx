@@ -1,5 +1,7 @@
+import { aliasName } from '@/lib/aliases'
 import { cn } from '@/lib/cn'
 import type { Proxy } from '@/lib/mihomo/types'
+import { useAliasesStore } from '@/stores/aliases'
 
 import {
   LATENCY_CHIP,
@@ -19,6 +21,7 @@ interface ProxyNodeProps {
 }
 
 export function ProxyNode({ proxy, selected, selectable, layout, onSelect }: ProxyNodeProps) {
+  const aliases = useAliasesStore((state) => state.aliases)
   const delay = lastDelay(proxy)
   const tone = latencyTone(delay)
   const reference = isGroupProxy(proxy)
@@ -50,7 +53,7 @@ export function ProxyNode({ proxy, selected, selectable, layout, onSelect }: Pro
           selected ? 'font-medium text-primary' : 'text-foreground/85',
         )}
       >
-        {proxy.name}
+        {aliasName(aliases, proxy.name)}
       </span>
       {reference || builtin ? (
         <span className="ml-auto shrink-0 rounded-md bg-muted px-2 py-1 text-xs leading-none text-muted-foreground/70">

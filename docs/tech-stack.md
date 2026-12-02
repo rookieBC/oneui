@@ -148,6 +148,18 @@ features/*/            页面与业务组件
   重启与应用走二次确认 Dialog；失败信息直接展示 `describeError`，不做无意义的全局 toast。
 - 「导出运行配置」把 `GET /configs` 的 JSON 落成文件，方便对账当前运行时状态。
 
+### 节点别名
+
+- 背景：部分客户端（例如 Satelite）在写 mihomo 配置前把节点名改写成
+  `node-<id 前 16 位>`，可读名字只存在它自己的 `data/store.json`。任何走内核 API 的 UI
+  都只能看到哈希名，所以提供一条「导入映射」的通道，而不是猜。
+- `lib/aliases.ts` 的 `parseAliases` 同时接受客户端 store（`{ nodes: [{ id, name }] }`，
+  按 `node-${id.slice(0,16).toLowerCase()}` 建键）和直接的 `{ 内核名: 显示名 }`；
+  非字符串、缺字段的条目会被丢弃，解析失败在设置页给出行内错误。
+- 映射存在 `stores/aliases.ts`（localStorage `oneui-aliases`），只影响显示，不影响写入内核的名字；
+  代理卡片、分组「当前」、快速切换、概览出口与最快节点、连接表的节点列与链路 chips 都过同一层 `aliasName()`。
+- 单元测试覆盖两种输入形状；E2E 用 `setInputFiles` 走完整的文件导入 → 代理页改名 → 清除流程。
+
 ### 测试
 
 - `vitest.config.ts` 只做两件事：把 `@` 别名指到 `src`，把覆盖率限制在纯逻辑模块

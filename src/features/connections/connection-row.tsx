@@ -1,8 +1,10 @@
 import { X } from 'lucide-react'
 
 import { Button } from '@/components/ui/button'
+import { aliasName } from '@/lib/aliases'
 import { cn } from '@/lib/cn'
 import { formatBytes, formatDuration } from '@/lib/format'
+import { useAliasesStore } from '@/stores/aliases'
 import type { Connection } from '@/lib/mihomo/types'
 
 import {
@@ -26,7 +28,8 @@ interface ConnectionRowProps {
 export function ConnectionRow({ connection, now, closing, onOpen, onClose }: ConnectionRowProps) {
   const host = hostOf(connection)
   const network = networkOf(connection)
-  const node = nodeOf(connection)
+  const aliases = useAliasesStore((state) => state.aliases)
+  const node = aliasName(aliases, nodeOf(connection)) ?? nodeOf(connection)
   const rule = ruleTextOf(connection)
   const duration = formatDuration(durationOf(connection, now))
   const process = processNameOf(connection)

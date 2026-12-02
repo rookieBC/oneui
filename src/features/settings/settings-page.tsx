@@ -1,6 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query'
-import { Info, Monitor, Moon, RotateCcw, ShieldCheck, Sun } from 'lucide-react'
-import { useState, type ReactNode } from 'react'
+import { FileUp, Info, Monitor, Moon, RotateCcw, ShieldCheck, Sun, Tags } from 'lucide-react'
+import { useRef, useState, type ReactNode } from 'react'
 
 import { ConnectionForm } from '@/components/connection-form'
 import { ConnectionStatus } from '@/components/connection-status'
@@ -9,7 +9,9 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Segmented } from '@/components/ui/segmented'
 import { useCoreStatus } from '@/hooks/use-mihomo'
+import { type NodeAliases, parseAliases } from '@/lib/aliases'
 import { APP_VERSION, LINKS } from '@/lib/constants'
+import { useAliasesStore } from '@/stores/aliases'
 import { useSettingsStore } from '@/stores/settings'
 import { useDemoStore } from '@/stores/demo'
 import { useThemeStore, type Theme } from '@/stores/theme'
@@ -30,6 +32,27 @@ export default function SettingsPage() {
   const secret = useSettingsStore((state) => state.secret)
   const queryClient = useQueryClient()
   const [confirmReset, setConfirmReset] = useState(false)
+  const aliases = useAliasesStore((state) => state.aliases)
+  const setAliases = useAliasesStore((state) => state.setAliases)
+  const clearAliases = useAliasesStore((state) => state.clear)
+  const aliasInput = useRef<HTMLInputElement | null>(null)
+  const [aliasError, setAliasError] = useState<string | null>(null)
+  const aliasCount = Object.keys(aliases).length
+
+  const importAliases = async (file: File) => {
+    setAliasError(null)
+    try {
+      const parsed: NodeAliases = parseAliases(JSON.parse(await file.text()))
+      const count = Object.keys(parsed).length
+      if (count === 0) {
+        setAliasError('这个文件里没有可识别的节点映射')
+        return
+      }
+      setAliases(parsed)
+    } catch {
+      setAliasError('不是有效的 JSON 文件')
+    }
+  }
 
   const handleReset = () => {
     if (!confirmReset) {
@@ -102,6 +125,62 @@ export default function SettingsPage() {
                 </span>
               </CardDescription>
             </CardHeader>
+          </Card>
+
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Tags className="size-4 text-muted-foreground" />
+                节点别名
+              </CardTitle>
+              <CardDescription>
+                有些客户端把节点写进内核时用{' '}
+                <code className="font-mono text-2xs">node-&lt;hash&gt;</code>{' '}
+                这样的名字，友好名字只存在它自己的库里。导入那份文件即可在 OneUI 里显示原名。
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-2.5">
+              <div className="flex flex-wrap items-center gap-2">
+                <Button variant="outline" size="sm" onClick={() => aliasInput.current?.click()}>
+                  <FileUp className="size-3.5" />
+                  导入映射文件
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  disabled={aliasCount === 0}
+                  onClick={() => {
+                    clearAliases()
+                    setAliasError(null)
+                  }}
+                >
+                  <RotateCcw className="size-3.5" />
+                  清除别名
+                </Button>
+                <span className="text-2xs text-muted-foreground tabular-nums">
+                  {aliasCount > 0 ? `已导入 ${aliasCount} 条` : '尚未导入'}
+                </span>
+                <input
+                  ref={aliasInput}
+                  type="file"
+                  accept="application/json,.json"
+                  className="hidden"
+                  aria-label="选择节点别名文件"
+                  onChange={(event) => {
+                    const file = event.target.files?.[0]
+                    if (file) void importAliases(file)
+                    event.target.value = ''
+                  }}
+                />
+              </div>
+              {aliasError ? <p className="text-2xs text-danger">{aliasError}</p> : null}
+              <p className="text-2xs leading-relaxed text-muted-foreground/80">
+                支持 Satelite 的 <code className="font-mono">data/store.json</code>
+                （读取 <code className="font-mono">nodes[].id</code> 与{' '}
+                <code className="font-mono">name</code>），也支持直接的{' '}
+                <code className="font-mono">{'{"内核节点名": "显示名"}'}</code> 映射。只保存在本地。
+              </p>
+            </CardContent>
           </Card>
 
           <Card>

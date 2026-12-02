@@ -3,7 +3,9 @@ import { ArrowRight, Unplug } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Sheet } from '@/components/ui/sheet'
+import { aliasName } from '@/lib/aliases'
 import { formatBytes, formatDateTime, formatDuration } from '@/lib/format'
+import { useAliasesStore } from '@/stores/aliases'
 import type { Connection } from '@/lib/mihomo/types'
 
 import { durationOf, groupOf, hostOf, networkOf, nodeOf, ruleTextOf } from './connection-utils'
@@ -32,6 +34,7 @@ export function ConnectionDetailSheet({
   onClose,
   closing,
 }: ConnectionDetailSheetProps) {
+  const aliases = useAliasesStore((state) => state.aliases)
   return (
     <Sheet
       open={Boolean(connection)}
@@ -47,20 +50,23 @@ export function ConnectionDetailSheet({
               <h3 className="text-2xs tracking-widest text-muted-foreground">代理链路</h3>
               <div className="flex flex-wrap items-center gap-1.5">
                 {connection.chains.length > 0 ? (
-                  connection.chains.map((chain, index) => (
-                    <span key={`${chain}-${index}`} className="flex items-center gap-1.5">
-                      {index > 0 ? (
-                        <ArrowRight className="size-3 text-muted-foreground/50" />
-                      ) : null}
-                      <Badge variant={index === 0 ? 'primary' : 'neutral'}>{chain}</Badge>
-                    </span>
-                  ))
+                  connection.chains.map((chain, index) => {
+                    const label = index === 0 ? (aliasName(aliases, chain) ?? chain) : chain
+                    return (
+                      <span key={`${chain}-${index}`} className="flex items-center gap-1.5">
+                        {index > 0 ? (
+                          <ArrowRight className="size-3 text-muted-foreground/50" />
+                        ) : null}
+                        <Badge variant={index === 0 ? 'primary' : 'neutral'}>{label}</Badge>
+                      </span>
+                    )
+                  })
                 ) : (
                   <Badge variant="outline">DIRECT</Badge>
                 )}
               </div>
               <div className="flex flex-wrap gap-2 text-2xs text-muted-foreground">
-                <span>节点 {nodeOf(connection)}</span>
+                <span>节点 {aliasName(aliases, nodeOf(connection))}</span>
                 {groupOf(connection) ? <span>· 分组 {groupOf(connection)}</span> : null}
               </div>
             </section>

@@ -20,8 +20,10 @@ import {
   useProxyProvidersQuery,
   useSelectProxy,
 } from '@/hooks/use-mihomo'
+import { aliasName } from '@/lib/aliases'
 import { cn } from '@/lib/cn'
 import { formatBytes } from '@/lib/format'
+import { useAliasesStore } from '@/stores/aliases'
 
 import {
   fastestNodes,
@@ -72,8 +74,10 @@ export function CurrentEgressCard({ online, onSwitch }: CurrentEgressCardProps) 
   const currentNode = currentName ? proxies?.[currentName] : undefined
   const delay = lastDelay(currentNode)
   const tone = latencyTone(delay)
-  const flag = nodeFlag(currentName)
-  const displayName = stripFlag(currentName)
+  const aliases = useAliasesStore((state) => state.aliases)
+  const resolved = aliasName(aliases, currentName)
+  const flag = nodeFlag(resolved)
+  const displayName = stripFlag(resolved)
 
   const provider = providerOfNode(providersQuery.data, currentName)
   const usage = subscriptionUsage(provider)
