@@ -92,6 +92,11 @@ pnpm format     # Prettier 格式化
 > 如果你本机设置了 `http_proxy` / `https_proxy` 但代理不可用，安装依赖时可能需要临时取消：
 > `env -u http_proxy -u https_proxy pnpm install`。
 
+### 用链接预填内核地址
+
+`?endpoint=127.0.0.1:9090`（可加 `?secret=...`）会在首次请求前写入连接配置，方便把一条能直接用的链接发给别人。
+参数读取后立即从地址栏移除，不会写进书签。内置的 mihomo 托管场景（同源）与 `?demo` 不受影响。
+
 ### 直接看演示数据（推荐）
 
 不需要连接任何内核，任意页面 URL 加上 `?demo` 即可，例如：

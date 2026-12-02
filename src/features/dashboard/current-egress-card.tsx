@@ -259,22 +259,28 @@ export function CurrentEgressCard({ online, onSwitch }: CurrentEgressCardProps) 
                   </span>
                 ) : null}
               </div>
-              <div className="mt-2 flex items-center gap-3">
+              <div className="mt-2 flex items-center gap-3 text-2xs text-muted-foreground">
                 {usage?.percent !== undefined ? (
-                  <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-muted">
-                    <span
-                      className={cn(
-                        'block h-full rounded-full',
-                        usage.percent > 85 ? 'bg-danger' : 'bg-primary',
-                      )}
-                      style={{ width: `${Math.max(2, Math.min(100, usage.percent))}%` }}
-                    />
+                  <>
+                    <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-muted">
+                      <span
+                        className={cn(
+                          'block h-full rounded-full',
+                          usage.percent > 85 ? 'bg-danger' : 'bg-primary',
+                        )}
+                        style={{ width: `${Math.max(2, Math.min(100, usage.percent))}%` }}
+                      />
+                    </span>
+                    <span className="shrink-0 font-mono tabular-nums">
+                      {formatBytes(usage.usedBytes)} / {formatBytes(usage.totalBytes ?? 0)}
+                    </span>
+                  </>
+                ) : (
+                  <span className="truncate">
+                    {/* 本地 / inline provider 通常没有 subscriptionInfo，别假装是 0 B 用量。 */}
+                    {usage && usage.usedBytes > 0 ? formatBytes(usage.usedBytes) : '未提供订阅用量'}
                   </span>
-                ) : null}
-                <span className="shrink-0 font-mono text-2xs text-muted-foreground tabular-nums">
-                  {formatBytes(usage?.usedBytes ?? 0)}
-                  {usage?.totalBytes ? ` / ${formatBytes(usage.totalBytes)}` : ''}
-                </span>
+                )}
               </div>
             </div>
           </div>

@@ -36,9 +36,10 @@ describe('formatDelay / delayTitle', () => {
   it('prints the value in ms or a timeout label', () => {
     expect(formatDelay(92)).toBe('92')
     expect(formatDelay(0)).toBe('超时')
-    expect(formatDelay(undefined)).toBe('超时')
+    expect(formatDelay(undefined)).toBe('—')
     expect(delayTitle(92)).toBe('延迟 92 ms')
     expect(delayTitle(0)).toBe('上次测试超时')
+    expect(delayTitle(undefined)).toBe('尚未测速')
   })
 })
 

@@ -138,9 +138,14 @@ function ProxyProviderCard({
             更新于 <span className="tabular-nums">{formatRelative(provider.updatedAt, now)}</span>
           </span>
           <MetaDot />
-          <span className={cn('tabular-nums', healthy ? 'text-success' : 'text-warning')}>
-            可用 {stats.alive}/{stats.total}
-          </span>
+          {stats.alive === 0 && stats.medianDelay === undefined ? (
+            // 新建/刚更新的订阅还没测过速，0/65 会让人误以为全挂了。
+            <span className="text-muted-foreground tabular-nums">尚未测速</span>
+          ) : (
+            <span className={cn('tabular-nums', healthy ? 'text-success' : 'text-warning')}>
+              可用 {stats.alive}/{stats.total}
+            </span>
+          )}
           {stats.medianDelay !== undefined ? (
             <>
               <MetaDot />

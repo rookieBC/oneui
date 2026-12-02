@@ -63,13 +63,15 @@ export const LATENCY_TEXT: Record<LatencyTone, string> = {
   timeout: 'text-muted-foreground',
 }
 
-/** Compact chip value: the delay in ms, or `超时`. */
+/** Compact chip value: the delay in ms, `超时` after a failed test, `—` when never tested. */
 export function formatDelay(delay: number | undefined): string {
-  return delay && delay > 0 ? String(delay) : '超时'
+  if (delay === undefined) return '—'
+  return delay > 0 ? String(delay) : '超时'
 }
 
 export function delayTitle(delay: number | undefined): string {
-  return delay && delay > 0 ? `延迟 ${delay} ms` : '上次测试超时'
+  if (delay === undefined) return '尚未测速'
+  return delay > 0 ? `延迟 ${delay} ms` : '上次测试超时'
 }
 
 export type SortMode = 'default' | 'delay' | 'name'
