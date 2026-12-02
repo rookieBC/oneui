@@ -193,8 +193,7 @@ export default function LogsPage() {
           <div className="flex items-center gap-1.5">
             <Button variant="outline" size="sm" onClick={togglePause}>
               {paused ? <Play className="size-3.5" /> : <Pause className="size-3.5" />}
-              <span className="hidden sm:inline">{paused ? '继续' : '暂停'}</span>
-              <span className="sr-only sm:hidden">{paused ? '继续' : '暂停'}</span>
+              {paused ? '继续' : '暂停'}
             </Button>
             <Button
               variant="ghost"
@@ -206,13 +205,11 @@ export default function LogsPage() {
               disabled={stream.entries.length === 0}
             >
               <Trash2 className="size-3.5" />
-              <span className="hidden sm:inline">清空</span>
-              <span className="sr-only sm:hidden">清空</span>
+              清空
             </Button>
             <Button variant="ghost" size="sm" onClick={exportLogs} disabled={filtered.length === 0}>
               <Download className="size-3.5" />
-              <span className="hidden sm:inline">导出</span>
-              <span className="sr-only sm:hidden">导出</span>
+              导出
             </Button>
           </div>
         </div>

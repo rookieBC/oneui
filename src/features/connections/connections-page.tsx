@@ -136,10 +136,10 @@ export default function ConnectionsPage() {
                 disabled={connections.length === 0}
                 isLoading={closeAll.isPending}
                 onClick={() => setConfirmOpen(true)}
+                aria-label="全部断开"
               >
                 <Unplug className="size-4" />
                 <span className="hidden sm:inline">全部断开</span>
-                <span className="sr-only sm:hidden">全部断开</span>
               </Button>
             </Tooltip>
           </div>

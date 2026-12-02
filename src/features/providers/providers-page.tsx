@@ -85,10 +85,10 @@ function ProxyProviderCard({
               isLoading={checking}
               disabled={updating}
               onClick={onHealthCheck}
+              aria-label="健康检查"
             >
               {checking ? null : <HeartPulse className="size-3.5" />}
               <span className="hidden sm:inline">健康检查</span>
-              <span className="sr-only sm:hidden">健康检查</span>
             </Button>
             <Button
               variant="secondary"

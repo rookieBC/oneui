@@ -4,7 +4,6 @@ import { useState, type ReactNode } from 'react'
 
 import { ConnectionForm } from '@/components/connection-form'
 import { ConnectionStatus } from '@/components/connection-status'
-import { PageHeader } from '@/components/page-header'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
@@ -43,22 +42,20 @@ export default function SettingsPage() {
   }
 
   return (
-    <div className="space-y-6">
-      <PageHeader
-        title="设置"
-        description="连接、外观与本地数据。"
-        badge={
-          demo ? (
-            <Badge variant="warning">演示模式</Badge>
-          ) : online ? (
-            <Badge variant="success">已连接</Badge>
-          ) : loading ? (
-            <Badge variant="warning">连接中</Badge>
-          ) : (
-            <Badge variant="outline">未连接</Badge>
-          )
-        }
-      />
+    <div className="flex flex-1 flex-col gap-4">
+      <h1 className="sr-only">设置</h1>
+      <div className="flex flex-wrap items-center gap-2">
+        <p className="text-xs text-muted-foreground">连接、外观与本地数据。</p>
+        {demo ? (
+          <Badge variant="warning">演示模式</Badge>
+        ) : online ? (
+          <Badge variant="success">已连接</Badge>
+        ) : loading ? (
+          <Badge variant="warning">连接中</Badge>
+        ) : (
+          <Badge variant="outline">未连接</Badge>
+        )}
+      </div>
 
       <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
         <Card>
