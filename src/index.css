@@ -186,12 +186,17 @@
     animation: ui-fade-out 120ms ease-in;
   }
 
+  /* Tailwind v4 centres the dialog with the individual `translate` property
+     (-translate-x-1/2 -translate-y-1/2), not `transform`. Animating `transform`
+     in the keyframes would compose with that and shove the dialog to the top-left
+     before snapping it back. Scale (also an individual property) is safe to animate,
+     and opacity keeps the pop feel without moving the box. */
   .ui-popup[data-state='open'] {
     animation: ui-pop-in 180ms cubic-bezier(0.16, 1, 0.3, 1);
   }
 
   .ui-popup[data-state='closed'] {
-    animation: ui-pop-out 120ms ease-in;
+    animation: ui-pop-out 140ms ease-in;
   }
 
   .ui-drawer[data-state='open'] {
@@ -228,26 +233,25 @@
     opacity: 0;
   }
 }
-
 @keyframes ui-pop-in {
   from {
     opacity: 0;
-    transform: translate(-50%, -48%) scale(0.97);
+    scale: 0.96;
   }
   to {
     opacity: 1;
-    transform: translate(-50%, -50%) scale(1);
+    scale: 1;
   }
 }
 
 @keyframes ui-pop-out {
   from {
     opacity: 1;
-    transform: translate(-50%, -50%) scale(1);
+    scale: 1;
   }
   to {
     opacity: 0;
-    transform: translate(-50%, -48%) scale(0.98);
+    scale: 0.97;
   }
 }
 
