@@ -1,4 +1,4 @@
-import { ArrowDownUp, HeartPulse, Layers, Rss, Sheet as SheetIcon } from 'lucide-react'
+import { ArrowDownUp, HeartPulse, Layers, Plus, Rss, Sheet as SheetIcon } from 'lucide-react'
 import { useMemo, useState } from 'react'
 
 import { ConnectPrompt } from '@/components/connect-prompt'
@@ -18,6 +18,17 @@ import {
 import { useNow } from '@/hooks/use-now'
 import { cn } from '@/lib/cn'
 import { formatBytes, formatNumber, formatRelative } from '@/lib/format'
+import { copyText } from '@/lib/clipboard'
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+} from '@/components/ui/dialog'
+import { Input } from '@/components/ui/input'
+import { buildProviderBlock, providerNameFromUrl } from './subscription-builder'
 import type { ProxyProvider, RuleProvider } from '@/lib/mihomo/types'
 
 import { providerKindLabel, providerNodeStats, providerUsage, vehicleLabel } from './provider-utils'
@@ -203,6 +214,10 @@ export default function ProvidersPage() {
   const updateRule = useUpdateRuleProvider()
 
   const [bulkUpdating, setBulkUpdating] = useState(false)
+  const [builderOpen, setBuilderOpen] = useState(false)
+  const [subscriptionUrl, setSubscriptionUrl] = useState('')
+  const [generated, setGenerated] = useState('')
+  const [copied, setCopied] = useState(false)
   // Relative timestamps only need minute-level accuracy.
   const now = useNow(30_000)
 
@@ -233,89 +248,176 @@ export default function ProvidersPage() {
   const nothing = proxyProviders.length === 0 && ruleProviders.length === 0
 
   return (
-    <div className="grid flex-1 content-start gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,25rem)]">
-      <h1 className="sr-only">订阅</h1>
+    <>
+      <div className="grid flex-1 content-start gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,25rem)]">
+        <h1 className="sr-only">订阅</h1>
 
-      {nothing ? (
-        <EmptyState
-          icon={<Layers className="size-5" />}
-          title="没有配置 Provider"
-          description="在 mihomo 配置里声明 proxy-providers 或 rule-providers 后，这里会显示流量、到期时间与更新入口。"
-        />
-      ) : null}
+        {nothing ? (
+          <EmptyState
+            icon={<Layers className="size-5" />}
+            title="没有配置 Provider"
+            description="在 mihomo 配置里声明 proxy-providers 或 rule-providers 后，这里会显示流量、到期时间与更新入口。"
+          />
+        ) : null}
 
-      {proxyProviders.length > 0 ? (
-        <section className="flex flex-col gap-3">
-          <div className="flex items-center justify-between gap-3">
-            <div className="flex items-baseline gap-2">
-              <h2 className="text-sm font-semibold">代理订阅</h2>
-              <span className="text-2xs text-muted-foreground tabular-nums">
-                {proxyProviders.length} 个 Provider
-              </span>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <p className="text-xs text-muted-foreground">
+            mihomo 的订阅只能在配置文件里声明（
+            <code className="font-mono text-2xs">proxy-providers:</code>）。
+            填一个订阅地址，生成对应片段，粘贴进配置并重载即可。
+          </p>
+          <Button variant="outline" size="sm" onClick={() => setBuilderOpen(true)}>
+            <Plus className="size-3.5" />
+            添加订阅
+          </Button>
+        </div>
+
+        {proxyProviders.length > 0 ? (
+          <section className="flex flex-col gap-3">
+            <div className="flex items-center justify-between gap-3">
+              <div className="flex items-baseline gap-2">
+                <h2 className="text-sm font-semibold">代理订阅</h2>
+                <span className="text-2xs text-muted-foreground tabular-nums">
+                  {proxyProviders.length} 个 Provider
+                </span>
+              </div>
+              <Button
+                variant="outline"
+                size="sm"
+                isLoading={bulkUpdating}
+                disabled={updateProxy.isPending}
+                onClick={() => void updateAll()}
+              >
+                {bulkUpdating ? null : <ArrowDownUp className="size-3.5" />}
+                全部更新
+              </Button>
             </div>
-            <Button
-              variant="outline"
-              size="sm"
-              isLoading={bulkUpdating}
-              disabled={updateProxy.isPending}
-              onClick={() => void updateAll()}
-            >
-              {bulkUpdating ? null : <ArrowDownUp className="size-3.5" />}
-              全部更新
-            </Button>
-          </div>
 
-          <div className="flex flex-col gap-3">
-            {proxyProviders.map((provider) => (
-              <ProxyProviderCard
-                key={provider.name}
-                provider={provider}
-                now={now}
-                updating={updateProxy.isPending && updateProxy.variables === provider.name}
-                checking={healthCheck.isPending && healthCheck.variables === provider.name}
-                onUpdate={() => updateProxy.mutate(provider.name)}
-                onHealthCheck={() => healthCheck.mutate(provider.name)}
-              />
-            ))}
-          </div>
-
-          {updateProxy.isError || healthCheck.isError ? (
-            <p className="text-2xs text-danger">
-              更新失败，请检查订阅地址是否可达，或内核是否仍在运行。
-            </p>
-          ) : null}
-        </section>
-      ) : null}
-
-      {ruleProviders.length > 0 ? (
-        <section className="flex flex-col gap-3">
-          <div className="flex items-baseline gap-2">
-            <h2 className="text-sm font-semibold">规则集</h2>
-            <span className="text-2xs text-muted-foreground tabular-nums">
-              {ruleProviders.length} 个 Provider
-            </span>
-          </div>
-          <Card>
-            <CardHeader className="sr-only">
-              <CardTitle>规则集 Provider</CardTitle>
-            </CardHeader>
-            <CardContent className="p-0">
-              {ruleProviders.map((provider) => (
-                <RuleProviderRow
+            <div className="flex flex-col gap-3">
+              {proxyProviders.map((provider) => (
+                <ProxyProviderCard
                   key={provider.name}
                   provider={provider}
                   now={now}
-                  updating={updateRule.isPending && updateRule.variables === provider.name}
-                  onUpdate={() => updateRule.mutate(provider.name)}
+                  updating={updateProxy.isPending && updateProxy.variables === provider.name}
+                  checking={healthCheck.isPending && healthCheck.variables === provider.name}
+                  onUpdate={() => updateProxy.mutate(provider.name)}
+                  onHealthCheck={() => healthCheck.mutate(provider.name)}
                 />
               ))}
-            </CardContent>
-          </Card>
-          {updateRule.isError ? (
-            <p className="text-2xs text-danger">规则集更新失败，请稍后重试。</p>
-          ) : null}
-        </section>
-      ) : null}
-    </div>
+            </div>
+
+            {updateProxy.isError || healthCheck.isError ? (
+              <p className="text-2xs text-danger">
+                更新失败，请检查订阅地址是否可达，或内核是否仍在运行。
+              </p>
+            ) : null}
+          </section>
+        ) : null}
+
+        {ruleProviders.length > 0 ? (
+          <section className="flex flex-col gap-3">
+            <div className="flex items-baseline gap-2">
+              <h2 className="text-sm font-semibold">规则集</h2>
+              <span className="text-2xs text-muted-foreground tabular-nums">
+                {ruleProviders.length} 个 Provider
+              </span>
+            </div>
+            <Card>
+              <CardHeader className="sr-only">
+                <CardTitle>规则集 Provider</CardTitle>
+              </CardHeader>
+              <CardContent className="p-0">
+                {ruleProviders.map((provider) => (
+                  <RuleProviderRow
+                    key={provider.name}
+                    provider={provider}
+                    now={now}
+                    updating={updateRule.isPending && updateRule.variables === provider.name}
+                    onUpdate={() => updateRule.mutate(provider.name)}
+                  />
+                ))}
+              </CardContent>
+            </Card>
+            {updateRule.isError ? (
+              <p className="text-2xs text-danger">规则集更新失败，请稍后重试。</p>
+            ) : null}
+          </section>
+        ) : null}
+      </div>
+
+      <Dialog open={builderOpen} onOpenChange={setBuilderOpen}>
+        <DialogContent className="max-w-xl">
+          <DialogHeader>
+            <DialogTitle>添加订阅（生成配置片段）</DialogTitle>
+            <DialogDescription>
+              输入机场订阅地址后生成一段{' '}
+              <code className="font-mono text-2xs">proxy-providers:</code> YAML。复制它并粘贴进
+              mihomo 配置文件的顶层，重载后订阅就会出现在这里。
+            </DialogDescription>
+          </DialogHeader>
+
+          <div className="flex flex-col gap-2">
+            <label className="flex flex-col gap-1.5">
+              <span className="text-2xs text-muted-foreground">订阅地址（或本地路径）</span>
+              <Input
+                value={subscriptionUrl}
+                onChange={(event) => setSubscriptionUrl(event.target.value)}
+                placeholder="https://example.com/sub?token=…"
+                className="h-9 font-mono text-xs"
+                aria-label="订阅地址"
+              />
+            </label>
+
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-2xs text-muted-foreground">
+                Provider 名称：
+                <code className="font-mono">
+                  {providerNameFromUrl(subscriptionUrl) || 'subscription'}
+                </code>
+              </span>
+              <Button
+                variant="secondary"
+                size="sm"
+                disabled={!subscriptionUrl.trim()}
+                onClick={() => {
+                  const draft = { name: providerNameFromUrl(subscriptionUrl), url: subscriptionUrl }
+                  setGenerated(buildProviderBlock(draft))
+                  setCopied(false)
+                }}
+              >
+                生成
+              </Button>
+            </div>
+
+            {generated ? (
+              <>
+                <pre className="max-h-56 overflow-auto rounded-lg border border-border/60 bg-muted/20 p-3 font-mono text-2xs text-foreground/85">
+                  {generated}
+                </pre>
+                <div className="flex items-center justify-end gap-2">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={async () => {
+                      const ok = await copyText(generated)
+                      setCopied(ok)
+                    }}
+                  >
+                    {copied ? '已复制' : '复制片段'}
+                  </Button>
+                </div>
+              </>
+            ) : null}
+          </div>
+
+          <DialogFooter>
+            <Button variant="ghost" onClick={() => setBuilderOpen(false)}>
+              关闭
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </>
   )
 }
