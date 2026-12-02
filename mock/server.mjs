@@ -383,10 +383,22 @@ server.on('upgrade', (request, socket) => {
         memory: 12_582_912,
       })
     } else if (pathname === '/logs') {
-      sendWebSocketJson(socket, {
-        type: 'info',
-        payload: `[TCP] 127.0.0.1:${51000 + tick} --> service-${tick % 42}.example.com:443 match GeoSite(netflix) using 🚀 节点选择[🇭🇰 香港 01 | IPLC 1x]`,
-      })
+      const host = pick(HOSTS)
+      const node = pick(NODE_CHAINS)[0]
+      const roll = Math.random()
+      let type = 'info'
+      let payload = `[TCP] 127.0.0.1:${51000 + tick} --> ${host}:443 match GeoSite(github) using 🚀 节点选择[${node}]`
+      if (roll > 0.96) {
+        type = 'error'
+        payload = `[TCP] dial ${node} (match GeoSite(github)) error: connect timeout after 5000ms`
+      } else if (roll > 0.88) {
+        type = 'warning'
+        payload = `[UDP] ${host} --> ${node} health check failed, retry in 30s`
+      } else if (roll > 0.74) {
+        type = 'debug'
+        payload = `[DNS] ${host} answer 104.16.${tick % 255}.${(tick * 7) % 255} in ${10 + (tick % 30)}ms`
+      }
+      sendWebSocketJson(socket, { type, payload })
     }
   }, 1000)
 
