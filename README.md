@@ -26,6 +26,8 @@ OneUI 直接连接 mihomo 的 `external-controller`，不需要额外后端；�
 
 ![日志页（深色）](docs/assets/logs-dark.png)
 
+![配置页（深色）](docs/assets/config-dark.png)
+
 ## 特性
 
 - **为高频数据设计**：流量 / 内存使用 WebSocket 实时流，页面不可见时自动断开，重连带指数退避。
@@ -42,6 +44,8 @@ OneUI 直接连接 mihomo 的 `external-controller`，不需要额外后端；�
   点击任意行复制内容，底部常驻命中顺序提示与条数。
 - **日志页**：WebSocket 实时日志，500 行环形缓冲；按级别（调试 / 信息 / 警告 / 错误）与关键词过滤，
   暂停只冻结视图、不中断流，滚动离开底部会出现「跳到最新」；可清空、复制结果或导出 `.log` 文件。
+- **配置页**：CodeMirror YAML 编辑器按需加载（独立 chunk），带语法高亮、折叠与行号；
+  支持插入模板、按 payload 应用（`PUT /configs`）、按路径重载、重启内核、更新 GeoIP 数据、导出运行配置。
 - **演示模式**：任意页面加 `?demo` 即进入内置的内存演示内核，看到完整虚拟数据，无需部署或连接任何服务。
 - **连接即用**：自动探测同源 mihomo API；手动填写地址与密钥后立即生效，配置只保存在本地。
 - **按路由分包**：首屏只加载概览，其余页面按需加载；图表使用 Canvas 自绘，避免引入图表库。
@@ -79,6 +83,8 @@ pnpm dev        # http://localhost:5188
 pnpm build      # 类型检查 + 生产构建
 pnpm preview    # 预览 dist
 pnpm check      # typecheck + lint + format:check
+pnpm test       # Vitest 单元测试
+pnpm coverage   # 覆盖率报告（v8）
 pnpm format     # Prettier 格式化
 ```
 
@@ -186,10 +192,11 @@ mock/server.mjs           # 零依赖的模拟内核，用于本地预览与截�
 - [x] 连接：虚拟滚动列表、筛选、批量关闭
 - [x] 订阅与规则：Provider 更新与健康检查
 - [x] 日志：实时流、级别过滤、暂停与导出
-- [ ] 配置：YAML 编辑（CodeMirror 懒加载）、重载与重启
+- [x] 配置：YAML 编辑（CodeMirror 懒加载）、重载与重启
 - [ ] 国际化（zh-CN / en）与键盘快捷键
 - [ ] 视觉走查：每个页面同时产出深色 / 浅色高保真截图（基于 mock 数据）
-- [ ] Vitest 单测 + Playwright E2E
+- [x] Vitest 单测（工具函数层，覆盖率 > 95%）
+- [ ] Playwright E2E
 
 ## 致谢
 

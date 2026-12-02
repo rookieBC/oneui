@@ -135,6 +135,30 @@ features/*/            页面与业务组件
   时间与级别列是等宽字体固定宽度，正文 `break-words`，长 URL 在单词边界折行而不是劈开。
 - 导出把当前过滤结果拼成 `HH:MM:SS level payload` 的纯文本，通过 Blob + `a[download]` 下载。
 
+### 配置页
+
+- 编辑器是独立 chunk：`config-page.tsx` 用 `React.lazy` 引入 `yaml-editor.tsx`，
+  CodeMirror（state / view / lang-yaml / commands）只在进入配置页时才下载。
+- 主题不写死颜色，全部映射到 CSS 令牌（`var(--foreground)`、`var(--primary)`、`var(--success)`…），
+  因此同一套 `EditorView.theme` + `HighlightStyle` 在深浅色下都成立，不需要切换主题时重建编辑器。
+- 编辑器拥有文档所有权：外部值变化（插入模板 / 清空 / 应用后重置）通过 `dispatch` 整体替换，
+  用户输入则走 `updateListener` 回抛，避免受控组件每敲一个字符就重建 state。
+- 四种写操作各自独立反馈：`PUT /configs?force=true`（重载，可带 path）、
+  `PUT /configs` + payload（应用 YAML）、`POST /restart`（重启）、`POST /upgrade/geo`（更新 GeoIP）。
+  重启与应用走二次确认 Dialog；失败信息直接展示 `describeError`，不做无意义的全局 toast。
+- 「导出运行配置」把 `GET /configs` 的 JSON 落成文件，方便对账当前运行时状态。
+
+### 测试
+
+- `vitest.config.ts` 只做两件事：把 `@` 别名指到 `src`，把覆盖率限制在纯逻辑模块
+  （`*-utils.ts`、`egress.ts`、`format.ts`）——UI 组件靠截图走查，不在这一层做断言。
+- 覆盖的行为都是「有分支、会算错」的地方：延迟分档边界（199/200/499/500）、
+  超时节点排序、订阅配额百分比与到期天数、规则分组与搜索、连接过滤与三种排序、
+  `formatDuration` / `formatRelative` 的进位。
+- 已有回归价值：写测试时发现 `sortNodes('delay')` 把 `delay = 0`（超时）排在第一位，
+  因为 `?? Infinity` 不会拦截 0；已改为 `delay > 0 ? delay : Infinity`。
+- 覆盖率：语句 98.1%、分支 92.8%、函数 98.5%、行 98.8%（`pnpm coverage`）。
+
 ### 连接与安全
 
 - endpoint 为空表示「当前站点」，用于 mihomo 直接托管 UI 的场景；首次加载会自动探测 `/version`。
