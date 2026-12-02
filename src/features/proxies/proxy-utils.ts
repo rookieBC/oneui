@@ -83,11 +83,12 @@ export function sortNodes(
   if (sort === 'default') return nodes
   const sorted = [...nodes]
   if (sort === 'delay') {
-    sorted.sort((a, b) => {
-      const left = lastDelay(resolve(a.name) ?? a) ?? Number.POSITIVE_INFINITY
-      const right = lastDelay(resolve(b.name) ?? b) ?? Number.POSITIVE_INFINITY
-      return left - right
-    })
+    // Timed-out nodes carry delay 0; they belong at the end, not the top.
+    const rank = (proxy: Proxy) => {
+      const delay = lastDelay(resolve(proxy.name) ?? proxy)
+      return delay && delay > 0 ? delay : Number.POSITIVE_INFINITY
+    }
+    sorted.sort((a, b) => rank(a) - rank(b))
   } else {
     sorted.sort((a, b) => a.name.localeCompare(b.name, 'zh-CN'))
   }
