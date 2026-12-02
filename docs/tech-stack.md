@@ -159,6 +159,23 @@ features/*/            页面与业务组件
   因为 `?? Infinity` 不会拦截 0；已改为 `delay > 0 ? delay : Infinity`。
 - 覆盖率：语句 98.1%、分支 92.8%、函数 98.5%、行 98.8%（`pnpm coverage`）。
 
+### E2E（Playwright）
+
+- 26 个用例跑两个 project：desktop（1440×1000）与 mobile（Pixel 7，390×844），全部通过。
+- 本地 `playwright.config.ts` 复用系统 Chrome（`channel: 'chrome'`，省一次下载）；
+  CI 不配置 channel，`playwright install --with-deps chromium` 装自带版本。
+- 覆盖的关键交互：
+  - 概览：通过快速切换对话框换节点后，出口卡上的节点名跟着变；
+  - 路由模式的 Segmented 点击后 `aria-checked` 变化；
+  - 连接：搜索命中数变化、UDP 过滤后所有协议徽标都是 UDP、全部断开后行数塌坍（演示模式可能 1s 内回填新连接，断言用 `expect.poll`）；
+  - 配置：模板插入后 21 行高亮、应用需二次确认、应用成功后草稿清空、重载有结果反馈；
+  - 日志：暂停只冻结视图（点数不变），恢复后继续滚动；
+  - 导航：8 条路由逐个打开（移动端先开抽屉），断言不抛任何前端错误。
+- 移动端踩过的坑：配置页编辑器 chunk 挂载前，右栏「重载配置」按钮在屏幕外，
+  `click()` 会超时——先等 `.cm-editor` 可见再点；以及复用的按钮文案要
+  `exact: true`（「暂停/继续」和「已暂停，继续并跳到最新」会同时命中）。
+- 失败的用例会在 CI 上传 `test-results/` 与 coverage 工件，本地可 `show-trace` 查DOM。
+
 ### 连接与安全
 
 - endpoint 为空表示「当前站点」，用于 mihomo 直接托管 UI 的场景；首次加载会自动探测 `/version`。

@@ -85,6 +85,7 @@ pnpm preview    # 预览 dist
 pnpm check      # typecheck + lint + format:check
 pnpm test       # Vitest 单元测试
 pnpm coverage   # 覆盖率报告（v8）
+pnpm test:e2e   # Playwright：桌面 + 移动两个 project（本地用已装的 Chrome）
 pnpm format     # Prettier 格式化
 ```
 
@@ -196,7 +197,7 @@ mock/server.mjs           # 零依赖的模拟内核，用于本地预览与截�
 - [ ] 国际化（zh-CN / en）与键盘快捷键
 - [ ] 视觉走查：每个页面同时产出深色 / 浅色高保真截图（基于 mock 数据）
 - [x] Vitest 单测（工具函数层，覆盖率 > 95%）
-- [ ] Playwright E2E
+- [x] Playwright E2E：导航无前端错误、概览切节点、连接断开、配置应用、日志暂停（桌面 + 移动）
 
 ## 致谢
 

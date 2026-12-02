@@ -168,10 +168,10 @@ export default function ConfigPage() {
   }
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col gap-4">
+    <div className="flex flex-1 flex-col gap-4">
       <h1 className="sr-only">配置</h1>
 
-      <div className="grid min-h-0 flex-1 items-start gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(0,21rem)]">
+      <div className="grid flex-1 items-start gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(0,21rem)]">
         <Card className="flex min-h-[26rem] flex-col xl:h-full">
           <CardHeader className="flex-row items-start justify-between gap-4 pb-3">
             <div className="space-y-1.5">
